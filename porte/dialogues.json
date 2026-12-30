@@ -1,0 +1,10 @@
+{"duree":21,"scenes":[
+{"t":2.65,"cam":[-1.35,1.5,0,0.8],"r":[["B","Euh... ça va ?"],["A","Ouais, ouais. C'est la porte, elle est cassée."],["B","Cassée ? T'as couru à quelle vitesse ?"],["A","Bah... normal."],["B","Voilà, c'est ça ton problème ! Regarde bien."]]},
+{"t":4.9,"cam":[-0.6,1.7,0.2,0.86],"r":[["A","Alors, ça donne quoi ?"],["B","Je crois qu'elle m'aime pas."],["A","Ah. Toi non plus."]]},
+{"t":6.9,"cam":[0.35,1.75,0,0.82],"r":[["A","Attends, c'est écrit quoi dessus ?"],["B","Tirez."],["A","Donc... on pousse ?"],["B","Bah oui, évidemment !"],["A","D'accord, je vérifiais."]]},
+{"t":9.7,"cam":[-1.55,1.75,0.3,0.76],"r":[["C","Poussez-vous, les petits. Je suis du métier."],["B","Ah bon ? Quel métier ?"],["C","Les portes."],["A","Oh, la chance !"]]},
+{"t":12.36,"cam":[-1.75,1.6,0.2,0.76],"r":[["A","Il est mort ?"],["B","Mais non, il réfléchit."],["A","Ça a l'air de faire mal."]]},
+{"t":14.4,"cam":null,"r":[["D","... Coin."]]},
+{"t":17.12,"cam":[-1.0,1.75,0.2,0.76],"r":[["A","Hé ! Il a triché !"],["B","C'est facile, aussi, avec un bec."],["C","Moi, j'ai rien vu. J'étais occupé."]]},
+{"t":17.7,"cam":[-1.15,1.8,0.2,0.76],"r":[["C","Attendez... J'ai compris !"],["B","Quoi ?"],["C","Il faut pousser plus fort."],["A","Mais c'est un génie !"]]},
+{"t":20.9,"cam":null,"r":[["D","Les gars... Y a même pas de mur."],["A","Hein ?"]]}]}

@@ -1,4 +1,4 @@
-# Musique, bruitages et voix en charabia, entièrement synthétisés.
+# Musique et bruitages synthétisés, plus les voix du dossier voix/ (voir voix.py).
 import numpy as np,wave,json,os,unicodedata
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 S=json.load(open('story.json'));P=S['pauses'];sr=44100
@@ -25,8 +25,11 @@ def voice(who,s,d):
         if pr in 'stcfkpzjg':z=nz(.045);z=(z-lpf(z,2500))*np.hanning(len(z));j=int(max(0,i*st-.03)*sr);o[j:j+len(z)]+=z*.13
         j=int(i*st*sr);o[j:j+len(y)]+=y
     return o
-for t0,d,L,*_ in P:
-    for w,s,a,l in L:add(out(t0)+a,voice(w,s,l),.5)
+def wav(f):
+    with wave.open(f) as o:return np.frombuffer(o.readframes(1<<30),'<i2')/32768
+for i,(t0,d,L,*_) in enumerate(P):
+    for j,(w,s,a,l,_e) in enumerate(L):
+        f=f'voix/{i}_{j}.wav';add(out(t0)+a,wav(f) if os.path.exists(f) else voice(w,s,l),1.5 if os.path.exists(f) else .5)
 # --- bruitages
 def thud(f=70):t=tt(.35);return sweep(f*(1+2*np.exp(-t*35)))*np.exp(-t*13)+bpf(nz(.35),150,1400)*np.exp(-t*28)*.7
 def knock():t=tt(.25);return (np.sin(2*np.pi*310*t)+.6*np.sin(2*np.pi*505*t))*np.exp(-t*26)
@@ -67,7 +70,7 @@ for b in range(int((out(20.9)+1.5)/B)):
     m=mel[b%16]
     if m and (b//16)%2:add(t,pizz(hz(m),.35),.17,MU)
 g=np.ones(len(MU))
-for t0,d,*_ in P:g[int(out(t0)*sr):int((out(t0)+d)*sr)]=.42
+for t0,d,*_ in P:g[int(out(t0)*sr):int((out(t0)+d)*sr)]=.2
 for h,l in((10.6,1.0),(13.8,1.0)):g[int(out(h)*sr):int((out(h)+l)*sr)]=0
 i0=int((out(14.4)-.6)*sr);g[i0:i0+int(2.2*sr)]=0
 w=int(.06*sr);g=np.convolve(g,np.ones(w)/w,'same')
