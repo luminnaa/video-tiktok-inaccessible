@@ -49,7 +49,7 @@ Vidéo 3D avec des personnages réalistes et une voix off absurde (environ 56 s,
 
 Pour la refaire : `npm install`, puis `bash sapin/build.sh`.
 
-Corps, vêtements et cheveux : [MakeHuman](http://www.makehumancommunity.org/) et sa communauté (CC0). Voix de synthèse Piper, entraînée sur UPMC (CC BY-SA 4.0).
+Corps, vêtements et cheveux : [MakeHuman](http://www.makehumancommunity.org/) et sa communauté (CC0). Voix : Supertonic 3, de Supertone (modèle sous licence OpenRAIL-M).
 
 ## Le sport (dossier `sport/`)
 
@@ -59,6 +59,6 @@ Corps, vêtements et cheveux : [MakeHuman](http://www.makehumancommunity.org/) e
 - `texte.json` : le texte de la voix off ; `voix/` : la voix enregistrée
 - `scene.js`, `audio.py`, `render.js`, `build.sh` : la mise en scène, le son, le rendu et l'assemblage
 
-Les personnages, le décor et `minutage.py` viennent du dossier `sapin/`. Pour refaire la vidéo : `npm install`, puis `bash sport/build.sh`. Pour refaire la voix : `python3 sport/voix.py MODELE_SUPERTONIC MODELE_WHISPER` (avec `sherpa-onnx==1.13.8`).
+Les personnages, le décor, `voix.py` et `minutage.py` viennent du dossier `sapin/`. Pour refaire la vidéo : `npm install`, puis `bash sport/build.sh`. Pour refaire la voix : `EPISODE="$PWD/sport" python3 sapin/voix.py MODELE_SUPERTONIC MODELE_WHISPER` (avec `sherpa-onnx==1.13.8`).
 
 Voix : Supertonic 3, de Supertone (modèle sous licence OpenRAIL-M).
