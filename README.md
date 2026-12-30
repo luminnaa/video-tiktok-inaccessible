@@ -50,3 +50,13 @@ Vidéo 3D avec des personnages réalistes et une voix off absurde (environ 56 s,
 Pour la refaire : `npm install`, puis `bash sapin/build.sh`.
 
 Corps, vêtements et cheveux : [MakeHuman](http://www.makehumancommunity.org/) et sa communauté (CC0). Voix de synthèse Piper, entraînée sur UPMC (CC BY-SA 4.0).
+
+## Le sport (dossier `sport/`)
+
+Épisode 2 avec Gérard : la bonne résolution du 1er janvier (environ 55 s, 1080×1920).
+
+- `le-sport.mp4` : la vidéo prête à publier
+- `texte.json` : le texte de la voix off ; `voix/` : la voix enregistrée
+- `scene.js`, `audio.py`, `render.js`, `build.sh` : la mise en scène, le son, le rendu et l'assemblage
+
+Les personnages, le décor, `voix.py` et `minutage.py` viennent du dossier `sapin/`. Pour refaire la vidéo : `npm install`, puis `bash sport/build.sh`. Pour refaire la voix : `EPISODE="$PWD/sport" python3 sapin/voix.py DOSSIER_DES_MODELES`.

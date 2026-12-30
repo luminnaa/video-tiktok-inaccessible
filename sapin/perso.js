@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion();
 const eul=(a)=>Q().setFromEuler(new THREE.Euler(...a));
-const texL=new THREE.TextureLoader();
+const BASE=new URL('perso/',import.meta.url).href;const texL=new THREE.TextureLoader();
 export const pending=[];
-export const tex=(f,srgb=1)=>{const t=texL.load('perso/'+f);pending.push(new Promise((r,j)=>{const k=setInterval(()=>{if(t.image&&t.image.complete){clearInterval(k);r()}},10)}));if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+export const tex=(f,srgb=1)=>{const t=texL.load(BASE+f);pending.push(new Promise((r,j)=>{const k=setInterval(()=>{if(t.image&&t.image.complete){clearInterval(k);r()}},10)}));if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
 const NOISE=`float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return n3(p)*.5+n3(p*2.1)*.27+n3(p*4.3)*.15+n3(p*9.)*.08;}`;
@@ -43,7 +43,7 @@ function eyeTex(col){const c=document.createElement('canvas');c.width=512;c.heig
   for(let i=0;i<420;i++){x.fillStyle=R(i)>.5?k(1.9):k(.45);x.globalAlpha=.35;x.fillRect(R(i+9)*512,30+R(i+3)*20,1.5,18+R(i+5)*26)}x.globalAlpha=1;
   x.fillStyle='#050404';x.fillRect(0,0,512,33);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 export class Perso{
-  static async load(renderer,name,o){const [j,b]=await Promise.all([fetch(`perso/${name}.json`).then(r=>r.json()),fetch(`perso/${name}.bin`).then(r=>r.arrayBuffer())]);return new Perso(renderer,j,b,o)}
+  static async load(renderer,name,o){const [j,b]=await Promise.all([fetch(BASE+`${name}.json`).then(r=>r.json()),fetch(BASE+`${name}.bin`).then(r=>r.arrayBuffer())]);return new Perso(renderer,j,b,o)}
   constructor(renderer,j,b,o){
     this.g=new THREE.Group();this.B={};this.rest={};this.tail={};const bones=j.os.map(([n,p,h,t])=>{const x=new THREE.Bone();x.name=n;this.B[n]=x;this.rest[n]=V(...h);this.tail[n]=V(...t);return x});
     j.os.forEach(([n,p,h],i)=>{const x=bones[i];x.position.copy(this.rest[n]);if(p>=0){x.position.sub(this.rest[j.os[p][0]]);bones[p].add(x)}else this.g.add(x)});

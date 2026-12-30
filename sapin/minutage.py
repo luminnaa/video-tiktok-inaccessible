@@ -1,6 +1,6 @@
 # Calcule le minutage des plans d'après la durée des voix -> story.json
 import json,wave,os
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(os.environ.get('EPISODE') or os.path.dirname(os.path.abspath(__file__)))
 t=.25;o=[]
 for i,(s,p) in enumerate(json.load(open('texte.json'))):
     w=wave.open(f'voix/{i:02d}.wav');d=w.getnframes()/w.getframerate();o.append([s,round(t,3),round(d,3)]);t+=d+p+.12

@@ -1,6 +1,6 @@
 # Voix off française. Usage : python3 voix.py DOSSIER_DES_MODELES [numéros de lignes à refaire]
 import sys,json,os,re,wave,difflib,unicodedata,numpy as np,sherpa_onnx as so
-M=os.path.abspath(sys.argv[1]);only=set(map(int,sys.argv[2:]));os.chdir(os.path.dirname(os.path.abspath(__file__)));SR=44100
+M=os.path.abspath(sys.argv[1]);only=set(map(int,sys.argv[2:]));os.chdir(os.environ.get('EPISODE') or os.path.dirname(os.path.abspath(__file__)));SR=44100
 d=M+'/upmc-medium';T=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(vits=so.OfflineTtsVitsModelConfig(model=d+'/fr_FR-upmc-medium.onnx',tokens=d+'/tokens.txt',data_dir=d+'/espeak-ng-data',noise_scale=.7,noise_scale_w=.85),num_threads=4)))
 W=M+'/w';R=so.OfflineRecognizer.from_whisper(encoder=W+'/small-encoder.int8.onnx',decoder=W+'/small-decoder.int8.onnx',tokens=W+'/small-tokens.txt',language='fr',num_threads=4) if os.path.isdir(W) else None
 norm=lambda s:re.sub('[^a-z0-9]','',unicodedata.normalize('NFD',s.lower().replace('24','vingtquatre')).encode('ascii','ignore').decode())
