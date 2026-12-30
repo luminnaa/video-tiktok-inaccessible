@@ -34,11 +34,11 @@ def galop(t):
     for k in(0,.09,.18):add(t+k,thud(120),.3)
 add(0,sifflet(.2),.14);[add(T(0,.3)+k*.483,whoosh(.25),.1) for k in range(5)]
 add(E(1)+.05,sifflet(.22),.13);add(T(2,.35),whoosh(.4),.25);[add(E(2)-.1+k*.2,bpf(nz(.06),1500,5000)*np.exp(-tt(.06)*50),.18) for k in range(3)]
-add(E(3)-.1,squeak(.3,180,330),.05);add(T(3,1.38),thud(60),1);add(T(4,.7),bell(1319),.09)
+add(E(3)-.1,squeak(.3,180,330),.05);add(T(3,1.8),thud(60),1);add(T(4,.7),bell(1319),.09)
 add(T(5),thud(50),.8);[add(E(5)-.35+k*.95,ronfle(.8),.3) for k in range(1)];add(T(5,.05),whoosh(.2),.2)
-add(E(6)-.05,squeak(.4,260,520),.045);add(T(7),thud(45),.8);add(T(7,.03),bell(220,1.2),.12);add(T(7,1.1),bell(1568),.1)
+add(E(6)-.05,squeak(.4,260,520),.045);add(T(7),thud(45),.8);add(T(7,.03),bell(220,1.2),.12);add(T(7,1.55),bell(1568),.1)
 add(T(8),whoosh(.4),.5);[add(T(9,.05)+k*.483,boing(.25,210),.06) for k in range(3)]
-add(T(10,1.55),whoosh(.3),.25);add(T(10,1.85),thud(36),1.5);add(T(10,1.85),crac(),.7);add(T(11),bpf(nz(.8),60,900)*np.exp(-tt(.8)*5),.5);[add(E(11)+k*.13,thud(140),.18) for k in range(3)]
+add(T(10,2.18),whoosh(.3),.25);add(T(10,2.48),thud(36),1.5);add(T(10,2.48),crac(),.7);add(T(11),bpf(nz(.8),60,900)*np.exp(-tt(.8)*5),.5);[add(E(11)+k*.13,thud(140),.18) for k in range(3)]
 add(T(12,.1),bell(2093,.5),.13);add(T(12,.25),bell(2093,.5),.13);[add(T(12,.5)+k*.35,thud(110),.22) for k in range(4)]
 add(E(13)-.05,pop(300),.2);add(T(14),thud(48),.8);add(T(14,.02),bell(392,1.4),.12);add(E(15),squeak(.35,240,120),.07)
 for k in np.arange(0,T(17)-T(16),.29):galop(T(16)+k)
@@ -65,7 +65,7 @@ for b in range(int(D/B)):
     if m:add(t,pz(hz(m),.4),.12,MU)
 g=np.full(len(MU),.75)
 for s,a,l in LG:g[int((a-.05)*sr):int((a+l+.05)*sr)]=.36
-for a,b in((T(5),T(6)),(T(10,1.45),T(12)),(T(14),E(14)+.1),(T(20)-.15,T(20,.1)),(T(25),T(26))):g[int(a*sr):int(b*sr)]=0
+for a,b in((T(5),T(6)),(T(10,2.1),T(12)),(T(14),E(14)+.1),(T(20)-.15,T(20,.1)),(T(25),T(26))):g[int(a*sr):int(b*sr)]=0
 w=int(.05*sr);g=np.convolve(g,np.ones(w)/w,'same')
 Y=np.tanh((VX+X*.7+MU*g*.8)[:n]*1.05);Y*=.89/np.abs(Y).max();Y[-sr//8:]*=np.linspace(1,0,len(Y[-sr//8:]))
 with wave.open('a.wav','wb') as o:o.setnchannels(2);o.setsampwidth(2);o.setframerate(sr);o.writeframes((np.stack([Y,Y],1)*32767).astype('<i2').tobytes())
