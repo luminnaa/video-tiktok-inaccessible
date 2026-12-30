@@ -21,6 +21,7 @@ npm run build
 
 Vidéo 3D avec des personnages et des mini-dialogues (environ 50 s, 1080×1920).
 
+- `la-porte.mp4` : la vidéo prête à publier
 - `story.json` : les dialogues et leur minutage
 - `scene.js` : les personnages, le décor et l'animation (three.js)
 - `audio.py` : la musique, les bruitages et les voix
