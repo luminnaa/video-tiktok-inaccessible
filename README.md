@@ -16,3 +16,14 @@ Il faut Node.js, Playwright avec Chromium, Python avec NumPy, et ffmpeg.
 npm install
 npm run build
 ```
+
+## La porte (dossier `porte/`)
+
+Vidéo 3D avec des personnages et des mini-dialogues (environ 50 s, 1080×1920).
+
+- `story.json` : les dialogues et leur minutage
+- `scene.js` : les personnages, le décor et l'animation (three.js)
+- `audio.py` : la musique, les bruitages et les voix
+- `render.js` et `build.sh` : le rendu et l'assemblage
+
+Pour la refaire : `npm install`, puis `bash porte/build.sh`.

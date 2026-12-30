@@ -1,0 +1,10 @@
+{"duree":21,"pauses":[
+[2.65, 4.8, [["B", "Ça va ?", 0.1, 1.0], ["A", "Elle est cassée, la porte.", 1.2, 1.7], ["B", "T'as pas couru assez vite.", 3.0, 1.75]], [-1.35, 1.5, 0, 0.8]],
+[4.9, 3.0, [["A", "Alors ?", 0.1, 0.9], ["B", "Je crois qu'elle m'aime pas.", 1.1, 1.85]], [-0.6, 1.7, 0.2, 0.86]],
+[6.9, 5.6, [["A", "C'est écrit quoi dessus ?", 0.1, 1.5], ["B", "« Tirez ».", 1.7, 1.1], ["A", "Donc on pousse ?", 2.9, 1.3], ["B", "Évidemment.", 4.3, 1.25]], [0.35, 1.75, 0, 0.82]],
+[9.7, 3.9, [["C", "Laissez faire un professionnel.", 0.1, 1.9], ["A", "Il a un diplôme de porte !", 2.1, 1.75]], [-1.55, 1.75, 0.3, 0.76]],
+[12.36, 2.2, [["A", "Il est mort ?", 0.05, 0.9], ["B", "Non, il réfléchit.", 1.0, 1.2]], [-1.75, 1.6, 0.2, 0.76]],
+[14.4, 1.3, [["D", "... Coin.", 0.1, 1.1]]],
+[17.12, 3.0, [["A", "Il a triché !", 0.1, 1.2], ["B", "C'est facile, avec un bec.", 1.4, 1.55]], [-1.0, 1.75, 0.2, 0.76]],
+[17.7, 3.1, [["C", "J'ai compris !", 0.1, 1.1], ["A", "Faut pousser PLUS FORT !", 1.3, 1.75]], [-1.15, 1.8, 0.2, 0.76]],
+[20.9, 2.7, [["D", "Y a même pas de mur...", 0.1, 2.5]]]]}

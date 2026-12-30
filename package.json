@@ -1,6 +1,12 @@
 {
   "name": "video-tiktok-inaccessible",
   "private": true,
-  "scripts": { "build": "bash build.sh" },
-  "dependencies": { "@fontsource/anton": "6.0.1" }
+  "scripts": {
+    "build": "bash build.sh"
+  },
+  "dependencies": {
+    "@fontsource/anton": "6.0.1",
+    "@fontsource/fredoka": "^6.0.0",
+    "three": "^0.170.0"
+  }
 }
