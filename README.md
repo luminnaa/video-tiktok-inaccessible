@@ -34,3 +34,19 @@ Pour la refaire : `npm install`, puis `bash porte/build.sh`.
 Pour changer les dialogues : modifier `dialogues.json`, puis `pip install 'sherpa-onnx<1.13'` et `python3 porte/voix.py DOSSIER_DES_MODELES`. Les modèles `vits-piper-fr_FR-*` viennent des [versions de sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models).
 
 Voix de synthèse Piper, entraînées sur SIWIS (CC BY 4.0) et UPMC (CC BY-SA 4.0).
+
+## Le sapin (dossier `sapin/`)
+
+Vidéo 3D avec des personnages réalistes et une voix off absurde (environ 56 s, 1080×1920).
+
+- `le-sapin.mp4` : la vidéo prête à publier
+- `texte.json` : le texte de la voix off et les pauses
+- `voix.py` : la synthèse de la voix ; `minutage.py` : la durée des plans (`story.json`)
+- `perso.py` : la fabrication des personnages (dossier `perso/`)
+- `perso.js`, `cast.js` : le squelette, les visages, la peau et les vêtements
+- `decor.js`, `scene.js` : le décor et la mise en scène, plan par plan
+- `audio.py`, `render.js`, `build.sh` : le son, le rendu et l'assemblage
+
+Pour la refaire : `npm install`, puis `bash sapin/build.sh`.
+
+Corps, vêtements et cheveux : [MakeHuman](http://www.makehumancommunity.org/) et sa communauté (CC0). Voix de synthèse Piper, entraînée sur UPMC (CC BY-SA 4.0).

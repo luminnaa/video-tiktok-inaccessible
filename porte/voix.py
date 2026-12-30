@@ -23,7 +23,7 @@ def best(w,s):
 def say(w,s):
     n,sid,p,v=CAST[w];a=T[n].generate(s.replace('...',',').strip(' ,'),sid=sid,speed=v/p);x=np.array(a.samples);m=int(len(x)*SR/a.sample_rate/p)
     x=np.interp(np.linspace(0,len(x)-1,m),np.arange(len(x)),x)
-    k=np.where(np.abs(x)>.008*np.abs(x).max())[0];x=x[max(0,k[0]-1500):k[-1]+2500];x[-1500:]*=np.linspace(1,0,1500)
+    k=np.where(np.abs(x)>.008*np.abs(x).max())[0];x=x[max(0,k[0]-1500):k[-1]+2500];x[-1500:]*=np.linspace(1,0,1500);x[:300]*=np.linspace(0,1,300)
     x/=np.sqrt(np.mean(x[np.abs(x)>.05*np.abs(x).max()]**2));return np.tanh(x*.24)
 D=json.load(open('dialogues.json'));P=[]
 for i,sc in enumerate(D['scenes']):
