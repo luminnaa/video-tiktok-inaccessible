@@ -9,10 +9,11 @@ def lpf(x,f):F=np.fft.rfft(x);q=np.fft.rfftfreq(len(x),1/sr);return np.fft.irfft
 bpf=lambda x,a,b:lpf(x,b)-lpf(x,a);nz=lambda d:rg.standard_normal(int(d*sr));sweep=lambda f:np.sin(2*np.pi*np.cumsum(f)/sr)
 def wav(f):
     with wave.open(f) as o:return np.frombuffer(o.readframes(1<<30),'<i2')/32768
+# un peu de présence pour rester clair sur un téléphone
+brut=wav
+def wav(f):x=brut(f);return x+.25*bpf(x,2000,6000)
 for i,(s,a,l) in enumerate(LG):add(a,wav(f'voix/{i:02d}.wav'),1.5,VX)
-# égalisation : chaque voix reste audible sur un téléphone
-def eq(x,w):lo,hi,g={'H':(.45,1.2,1.75),'G':(.3,.7,1.8),'N':(.75,2.5,2.0)}[w];return (x-lo*lpf(x,230)+hi*bpf(x,1000,5000))*g
-for q in REP:add(q['a'],eq(wav(q['son']),q['qui']),1,VX)
+for q in REP:add(q['a'],wav(q['son']),{'G':1.6,'H':1.5,'N':1.6}[q['qui']],VX)
 T=lambda i,u=0:max(0,LG[i][1]-.07)+u;NE=lambda i,u=0:LG[i][1]+LG[i][2]+u;E=lambda i:max([NE(i)]+[q['a']+q['d'] for q in REP if q['plan']==i])
 def thud(f=70):t=tt(.35);return .7*np.tanh(3*sweep(f*(1+2*np.exp(-t*35)))*np.exp(-t*13))+bpf(nz(.35),300,2500)*np.exp(-t*28)*1.6
 def boing(d=.6,f=170):t=tt(d);return np.sin(2*np.pi*np.cumsum(f*(1+.55*np.sin(2*np.pi*13*t*(1+t))*np.exp(-t*4)))/sr)*np.exp(-t*5)
@@ -48,7 +49,7 @@ for k in np.arange(0,T(16)-T(15),.29):galop(T(15)+k)
 add(T(15),whoosh(1.2),.15);add(T(16)-.3,squeak(.28,900,300),.06)
 [add(T(16,.1)+k*.45,bpf(nz(.25),600,2500)*np.hanning(len(tt(.25))),.08) for k in range(5)];[add(E(16)+k*.08,bell(f,.6),.08) for k,f in enumerate((1047,784,523))]
 [add(T(17,.1)+k*.09,bell(f),.08) for k,f in enumerate((784,988,1175,1568))]
-add(E(18)-.05,rustle(.45),.4);add(T(19,.12),pop(180),.6);add(T(19,.02),crac(),.25);add(NE(19,-.02),boing(.5,240),.22);[add(E(19)+k*.1,bell(f),.11) for k,f in enumerate((1047,1319,1568,2093))]
+add(E(18)-.05,rustle(.45),.4);add(T(19,-.05),pop(180),.3);add(T(19,-.08),crac(),.2);add(NE(19,-.02),boing(.5,240),.22);[add(E(19)+k*.1,bell(f),.11) for k,f in enumerate((1047,1319,1568,2093))]
 [add(T(20,.1)+k*.07,bip(700+k*45,.04),.055) for k in range(15)];[add(NE(20,.0)+k*.12,bip(1650,.09),.05) for k in range(3)]
 add(T(21,-.2),whoosh(.3),.2);add(E(21)+.05,boing(.5,130),.2)
 [add(T(22)+k*.5,bpf(nz(.03),2500,7000)*np.exp(-tt(.03)*150),.3) for k in range(5)];add(E(22),squeak(.4,300,140),.06)

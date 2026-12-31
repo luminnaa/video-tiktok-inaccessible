@@ -1,0 +1,18 @@
+{
+ "off2": {
+  "texte": "Premier janvier ! Une heure de sport ! Ton entraîneur, c'est Gérard ! Gérard ! Pose cette galette !",
+  "description": "A 30-year-old French woman comedian, native French accent, bright, playful and sarcastic voice, narrating a funny sketch with lots of energy, teasing the character, bursting with laughter underneath, then scolding Gérard. Very natural, human, expressive."
+ },
+ "gerard2": {
+  "texte": "On m'a forcé... Je récupère. Le voisin dit bonjour.",
+  "description": "A 55-year-old French man with a natural mid-low voice, round and warm, slow southern French nonchalance, totally relaxed and lazy, speaking as if nothing matters, a small sigh before each sentence. Dry humour, understated, very natural, like a real actor in a French comedy."
+ },
+ "heros3": {
+  "texte": "Ça compte ? Il est collé au sol. C'est la galette.",
+  "description": "A 28-year-old French man, native French accent, normal medium-pitched conversational voice, not shouting, slightly out of breath and embarrassed, talking to a friend. Spontaneous, realistic, human, low volume, small nervous laugh."
+ },
+ "noel3": {
+  "texte": "Le lait était périmé. Je suis en congé. J'ai mal au ventre.",
+  "description": "A 70-year-old French grandfather, native French accent, warm deep chest voice, sick and grumpy, tired, complaining quietly, not shouting. Clear articulation, realistic human voice, like a real actor in a French comedy film."
+ }
+}

@@ -53,16 +53,16 @@ Corps, vêtements et cheveux : [MakeHuman](http://www.makehumancommunity.org/) e
 
 ## Le sport (dossier `sport/`)
 
-Épisode 2 avec Gérard : la bonne résolution du 1er janvier (environ 61 s, 1080×1920).
+Épisode 2 avec Gérard : la bonne résolution du 1er janvier (environ 68 s, 1080×1920).
 
 - `le-sport.mp4` : la vidéo prête à publier
 - `texte.json` : la voix off et les réponses (H : le héros, G : Gérard, N : le Père Noël) ; `voix/` : les voix enregistrées
-- `voix.py`, `minutage.py` : les voix de dessin animé et le minutage
+- `minutage.py` : le minutage, calculé d'après les voix
 - `scene.js`, `audio.py`, `render.js`, `build.sh` : la mise en scène, le son, le rendu et l'assemblage
 
-Les personnages et le décor viennent du dossier `sapin/`. Pour refaire la vidéo : `npm install`, puis `bash sport/build.sh`. Pour refaire la voix : `python3 sport/voix.py MODELE_SUPERTONIC MODELE_WHISPER` (avec `sherpa-onnx==1.13.8`, `pyworld`, `scipy` et `setuptools<80`).
+Les personnages et le décor viennent du dossier `sapin/`. Pour refaire la vidéo : `npm install`, puis `bash sport/build.sh`. Pour refaire les voix : voir `voix-ia/`.
 
-Voix : Supertonic 3, de Supertone (modèle sous licence OpenRAIL-M).
+Voix : Qwen3-TTS, de l'équipe Qwen (licence Apache 2.0). Ce sont des voix inventées, qui n'imitent personne.
 
 ## Le Quatrième (dossier `serie/`)
 
@@ -74,6 +74,15 @@ Mini-série 2D en 3 épisodes d'environ une minute (1080×1920) : trois colocata
 - `ep1/`, `ep2/`, `ep3/` : pour chaque épisode, le texte (`texte.json`), les voix, le minutage (`story.json`) et les bruitages (`sons.py`)
 - `voix.py`, `minutage.py`, `audio.py`, `render.js`, `build.sh` : les voix, le minutage, le son, le rendu et l'assemblage
 
-Pour refaire un épisode : `npm install`, puis `bash serie/build.sh ep1 le-quatrieme-1.mp4`. Pour refaire ses voix : `python3 serie/voix.py ep1 MODELE_SUPERTONIC MODELE_WHISPER` (mêmes bibliothèques que pour `sport/`).
+Pour refaire un épisode : `npm install`, puis `bash serie/build.sh ep1 le-quatrieme-1.mp4`. Pour refaire ses voix : `python3 serie/voix.py ep1 MODELE_SUPERTONIC MODELE_WHISPER` (avec `sherpa-onnx==1.13.8`, `pyworld`, `scipy` et `setuptools<80`).
 
 Voix : Supertonic 3, de Supertone (modèle sous licence OpenRAIL-M).
+
+## Les voix (dossier `voix-ia/`)
+
+- `personnages.json` : la description de chaque voix ; `personnages/` : un échantillon de chacune
+- `inventer.py` : crée une voix à partir de sa description (modèle `Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign`)
+- `dire.py` : fait dire un texte aux personnages (modèle `Qwen/Qwen3-TTS-12Hz-1.7B-Base`)
+- `pose.py` : coupe les silences et égalise le volume
+
+Il faut `qwen-tts`, `sherpa-onnx`, `scipy` et ffmpeg.

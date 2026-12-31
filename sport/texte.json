@@ -12,7 +12,7 @@
 ["J'ai dit doucement !",0.35,[["G","Le voisin dit bonjour.",0.25]]],
 ["Ensuite, monte sur le vélo !",0.2,[]],
 ["Mais ! C'est pas un vélo !",0.2,[["H","Il a un guidon !",0.2]]],
-["C'est le Père Noël ! Il est tout vert !",0.3,[["N","Le lait était périmé.",0.25]]],
+["C'est le Père Noël ! Il est complètement vert !",0.3,[["N","Le lait était périmé.",0.25]]],
 ["Allez ! Pédale plus vite !",0.2,[["N","Je suis en congé !",0.15]]],
 ["Bravo ! Trois calories !",0.2,[["H","Je me sens léger !",0.2]]],
 ["Pour fêter ça, mange la galette !",0.2,[]],
