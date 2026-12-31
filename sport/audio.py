@@ -37,10 +37,10 @@ def galop(t):
     for k in(0,.09,.18):add(t+k,thud(120),.09)
 add(0,sifflet(.2),.14);[add(T(0,.3)+k*.483,whoosh(.25),.1) for k in range(5)]
 add(E(1)+.05,sifflet(.22),.13);add(T(2,.35),whoosh(.4),.25);[add(E(2)-.1+k*.2,bpf(nz(.06),1500,5000)*np.exp(-tt(.06)*50),.18) for k in range(3)]
-add(NE(3)-.1,squeak(.3,180,330),.05);add(NE(3,.12),thud(60),1);add(T(4,.7),bell(1319),.09)
+add(NE(3)-.1,squeak(.3,180,330),.05);add(NE(3,.02),thud(60),.5);add(T(4,.7),bell(1319),.09)
 add(T(5),thud(50),.8);[add(NE(5,-.1)+k*.95,ronfle(.8),.3) for k in range(1)];add(T(5,.05),whoosh(.2),.2)
 add(E(6)-.05,squeak(.4,260,520),.045);add(T(7),thud(45),.8);add(T(7,.03),bell(220,1.2),.12);add(E(7)+.05,bell(1568),.1)
-add(T(8),whoosh(.4),.5);[add(T(9,.05)+k*.483,boing(.25,210),.06) for k in range(3)]
+add(T(8,-.25),whoosh(.4),.2);[add(T(9,.05)+k*.483,boing(.25,210),.06) for k in range(3)]
 add(NE(10,.1),whoosh(.3),.25);add(NE(10,.4),thud(36),1.5);add(NE(10,.4),crac(),.7);add(T(11),bpf(nz(.8),60,900)*np.exp(-tt(.8)*5),.5);[add(E(11)+k*.13,thud(140),.18) for k in range(3)]
 add(T(12,.1),bell(2093,.5),.13);add(T(12,.25),bell(2093,.5),.13);[add(T(12,.5)+k*.35,thud(110),.22) for k in range(4)]
 add(E(13)-.05,pop(300),.2);add(T(14),thud(48),.8);add(T(14,.02),bell(392,1.4),.12)
@@ -50,9 +50,9 @@ add(T(15),whoosh(1.2),.15);add(T(16)-.3,squeak(.28,900,300),.06)
 [add(T(17,.1)+k*.09,bell(f),.08) for k,f in enumerate((784,988,1175,1568))]
 add(E(18)-.05,rustle(.45),.4);add(T(19,.12),pop(180),.6);add(T(19,.02),crac(),.25);add(NE(19,-.02),boing(.5,240),.22);[add(E(19)+k*.1,bell(f),.11) for k,f in enumerate((1047,1319,1568,2093))]
 [add(T(20,.1)+k*.07,bip(700+k*45,.04),.055) for k in range(15)];[add(NE(20,.0)+k*.12,bip(1650,.09),.05) for k in range(3)]
-add(T(21),whoosh(.3),.4);add(E(21)+.05,boing(.5,130),.2)
+add(T(21,-.2),whoosh(.3),.2);add(E(21)+.05,boing(.5,130),.2)
 [add(T(22)+k*.5,bpf(nz(.03),2500,7000)*np.exp(-tt(.03)*150),.3) for k in range(5)];add(E(22),squeak(.4,300,140),.06)
-[add(T(23)+k*.09,bell(f),.12) for k,f in enumerate((784,1047,1319,1568,2093))];add(T(23),bpf(nz(.3),500,6000)*np.exp(-tt(.3)*16),.7);add(E(23)+.1,sifflet(.35),.13)
+[add(T(23)+k*.09,bell(f),.12) for k,f in enumerate((784,1047,1319,1568,2093))];add(T(23),bpf(nz(.3),500,6000)*np.exp(-tt(.3)*16),.35);add(E(23)+.1,sifflet(.35),.13)
 # --- petite musique : marche en pizzicato, coupée pendant le noir et le choc du calendrier
 B=.2415;ch=[(48,(60,64,67)),(43,(59,62,67)),(45,(60,64,69)),(41,(60,65,69)),(48,(60,64,67)),(40,(59,64,67)),(41,(60,65,69)),(43,(59,62,65))];mel=[79,None,76,79,81,None,79,None,77,76,74,None,76,None,None,None,79,None,76,79,84,None,83,81,79,77,74,71,72,None,None,None];hz=lambda m:440*2**((m-69)/12)
 def pz(f,d=.3):t=tt(d);return (np.sin(2*np.pi*f*t)+.4*np.sin(4*np.pi*f*t)*np.exp(-t*12))*np.exp(-t*13)
