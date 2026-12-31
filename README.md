@@ -53,7 +53,7 @@ Corps, vêtements et cheveux : [MakeHuman](http://www.makehumancommunity.org/) e
 
 ## Le sport (dossier `sport/`)
 
-Épisode 2 avec Gérard : la bonne résolution du 1er janvier (environ 73 s, 1080×1920).
+Épisode 2 avec Gérard : la bonne résolution du 1er janvier (environ 61 s, 1080×1920).
 
 - `le-sport.mp4` : la vidéo prête à publier
 - `texte.json` : la voix off et les réponses (H : le héros, G : Gérard, N : le Père Noël) ; `voix/` : les voix enregistrées
@@ -61,5 +61,19 @@ Corps, vêtements et cheveux : [MakeHuman](http://www.makehumancommunity.org/) e
 - `scene.js`, `audio.py`, `render.js`, `build.sh` : la mise en scène, le son, le rendu et l'assemblage
 
 Les personnages et le décor viennent du dossier `sapin/`. Pour refaire la vidéo : `npm install`, puis `bash sport/build.sh`. Pour refaire la voix : `python3 sport/voix.py MODELE_SUPERTONIC MODELE_WHISPER` (avec `sherpa-onnx==1.13.8`, `pyworld`, `scipy` et `setuptools<80`).
+
+Voix : Supertonic 3, de Supertone (modèle sous licence OpenRAIL-M).
+
+## Le Quatrième (dossier `serie/`)
+
+Mini-série 2D en 3 épisodes d'environ une minute (1080×1920) : trois colocataires découvrent un quatrième habitant.
+
+- `le-quatrieme-1.mp4`, `le-quatrieme-2.mp4`, `le-quatrieme-3.mp4` : les épisodes prêts à publier
+- `humains.js` : les personnages (Inès, Théo, Malik, Michel, Sam) ; `decors.js` : l'appartement ; `outils.js` : les outils de dessin
+- `scene.js` : la mise en scène de l'épisode 1 et les sous-titres ; `suite.js` : celle des épisodes 2 et 3
+- `ep1/`, `ep2/`, `ep3/` : pour chaque épisode, le texte (`texte.json`), les voix, le minutage (`story.json`) et les bruitages (`sons.py`)
+- `voix.py`, `minutage.py`, `audio.py`, `render.js`, `build.sh` : les voix, le minutage, le son, le rendu et l'assemblage
+
+Pour refaire un épisode : `npm install`, puis `bash serie/build.sh ep1 le-quatrieme-1.mp4`. Pour refaire ses voix : `python3 serie/voix.py ep1 MODELE_SUPERTONIC MODELE_WHISPER` (mêmes bibliothèques que pour `sport/`).
 
 Voix : Supertonic 3, de Supertone (modèle sous licence OpenRAIL-M).
