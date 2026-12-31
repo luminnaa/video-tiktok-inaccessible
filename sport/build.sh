@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 OUT="${1:-le-sport.mp4}"
 rm -rf f
-EPISODE="$PWD" python3 ../sapin/minutage.py
+python3 minutage.py
 python3 audio.py
 node render.js
 ffmpeg -v error -y -framerate 30 -i f/%04d.jpg -i a.wav -c:v libx264 -crf 20 -preset medium \

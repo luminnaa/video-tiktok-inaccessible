@@ -1,110 +1,27 @@
-[
-[
-"Premier janvier ! Tu te mets au sport !",
-0.2
-],
-[
-"Ton entraîneur ? C'est Gérard !",
-0.35
-],
-[
-"Gérard n'a jamais fait de sport…",
-0.35
-],
-[
-"Allez ! Commence par une pompe !",
-0.75
-],
-[
-"Bon… Gérard va te montrer !",
-0.2
-],
-[
-"Gérard s'est endormi…",
-0.5
-],
-[
-"Allez ! Prends l'haltère !",
-0.45
-],
-[
-"Oh là ! C'est trop lourd ! Prends Gérard !",
-0.3
-],
-[
-"Voilà ! Fais dix répétitions !",
-0.2
-],
-[
-"Un ! Deux ! Dix ! C'est parfait !",
-0.2
-],
-[
-"Maintenant, repose Gérard doucement…",
-0.35
-],
-[
-"J'ai dit doucement !",
-0.55
-],
-[
-"Ensuite, monte sur le vélo !",
-0.3
-],
-[
-"Mais ! Ça, c'est pas un vélo !",
-0.15
-],
-[
-"C'est le Père Noël !",
-0.35
-],
-[
-"Il est encore un peu vert…",
-0.35
-],
-[
-"Allez ! Pédale plus vite ! Plus vite !",
-0.7
-],
-[
-"Super ! Tu as brûlé trois calories !",
-0.4
-],
-[
-"Mange une galette, pour fêter ça !",
-0.2
-],
-[
-"Cherche bien la fève…",
-0.4
-],
-[
-"La fève, c'est Gérard !",
-0.6
-],
-[
-"Maintenant, monte sur la balance !",
-0.25
-],
-[
-"Oh là là ! Tu as pris quatre-vingts kilos !",
-0.35
-],
-[
-"Enlève Gérard de ton dos !",
-0.6
-],
-[
-"Regarde un peu l'heure !",
-0.3
-],
-[
-"Tu as fait quatre minutes de sport !",
-0.5
-],
-[
-"C'est très bien ! À l'année prochaine !",
-0.9
-]
-]
+[["Premier janvier ! Tu te mets au sport !",0.2,[["H","Ouais ! Trop facile !",0.12]]],
+["Ton entraîneur ? C'est Gérard !",0.4,[["G","Bonjour.",0.3]]],
+["Gérard n'a jamais fait de sport !",0.45,[["G","Jamais.",0.25]]],
+["Allez ! Commence par une pompe !",0.35,[["H","Aïe ! Mes bras !",0.35]]],
+["Bon… Gérard va te montrer !",0.25,[["G","Regarde bien.",0.2]]],
+["Gérard s'est endormi…",0.65,[]],
+["Allez ! Prends l'haltère !",0.3,[["H","Mais ça bouge pas !",0.15]]],
+["Oh là ! C'est trop lourd ! Prends Gérard !",0.4,[["G","Pardon ?",0.25]]],
+["Voilà ! Fais dix répétitions !",0.35,[["H","Il pèse une tonne !",0.12],["G","Merci.",0.25]]],
+["Un ! Deux ! Dix ! C'est parfait !",0.2,[]],
+["Maintenant, repose Gérard, doucement…",0.4,[["G","Aïe.",0.75]]],
+["J'ai dit doucement !",0.4,[["H","Mais il a glissé !",0.12]]],
+["Ensuite, monte sur le vélo !",0.35,[]],
+["Mais ! Ça, c'est pas un vélo !",0.35,[["H","Ah bon ?",0.2]]],
+["C'est le Père Noël !",0.4,[["N","Bonsoir.",0.25]]],
+["Il est encore un peu vert…",0.5,[["N","C'était le lait.",0.25]]],
+["Allez ! Pédale plus vite ! Plus vite !",0.3,[["N","Au secours !",0.12]]],
+["Super ! Tu as brûlé trois calories !",0.45,[["H","Seulement trois ?",0.2]]],
+["Mange une galette, pour fêter ça !",0.25,[]],
+["Cherche bien la fève…",0.5,[]],
+["La fève, c'est Gérard !",0.6,[["G","Coucou, toi.",0.3]]],
+["Maintenant, monte sur la balance !",0.35,[]],
+["Oh là là ! Tu as pris quatre-vingts kilos !",0.35,[["H","Quoi ?",0.15]]],
+["Enlève Gérard de ton dos !",0.5,[["G","Je suis bien, là.",0.25]]],
+["Regarde un peu l'heure !",0.45,[]],
+["Tu as fait quatre minutes de sport !",0.5,[]],
+["C'est très bien ! À l'année prochaine !",0.9,[["G","Je peux dormir ?",0.25]]]]

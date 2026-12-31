@@ -53,12 +53,13 @@ Corps, vêtements et cheveux : [MakeHuman](http://www.makehumancommunity.org/) e
 
 ## Le sport (dossier `sport/`)
 
-Épisode 2 avec Gérard : la bonne résolution du 1er janvier (environ 58 s, 1080×1920).
+Épisode 2 avec Gérard : la bonne résolution du 1er janvier (environ 73 s, 1080×1920).
 
 - `le-sport.mp4` : la vidéo prête à publier
-- `texte.json` : le texte de la voix off ; `voix/` : la voix enregistrée
+- `texte.json` : la voix off et les réponses (H : le héros, G : Gérard, N : le Père Noël) ; `voix/` : les voix enregistrées
+- `voix.py`, `minutage.py` : les voix de dessin animé et le minutage
 - `scene.js`, `audio.py`, `render.js`, `build.sh` : la mise en scène, le son, le rendu et l'assemblage
 
-Les personnages, le décor, `voix.py` et `minutage.py` viennent du dossier `sapin/`. Pour refaire la vidéo : `npm install`, puis `bash sport/build.sh`. Pour refaire la voix : `EPISODE="$PWD/sport" python3 sapin/voix.py MODELE_SUPERTONIC MODELE_WHISPER` (avec `sherpa-onnx==1.13.8`).
+Les personnages et le décor viennent du dossier `sapin/`. Pour refaire la vidéo : `npm install`, puis `bash sport/build.sh`. Pour refaire la voix : `python3 sport/voix.py MODELE_SUPERTONIC MODELE_WHISPER` (avec `sherpa-onnx==1.13.8`, `pyworld`, `scipy` et `setuptools<80`).
 
 Voix : Supertonic 3, de Supertone (modèle sous licence OpenRAIL-M).
