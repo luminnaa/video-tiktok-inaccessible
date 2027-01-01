@@ -5,7 +5,7 @@ from multiprocessing import Pool
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from pellicule import *
 NP,NT=186,142;T=NP/24;FT=lambda s:ImageFont.truetype('tex/anton.ttf',s);BL,JA=(255,244,228),(255,206,92)
-TX=[(.35,1.55,'CETTE ANNÉE…',96,BL,1330),(2.0,2.98,'UN HOMME.',112,BL,1330),(3.1,4.2,'UNE BAGUETTE.',112,BL,1330),(4.40,6.22,'ET UNE SEULE MISSION.',88,BL,1400),(6.48,7.72,'J’ai oublié le beurre.',84,JA,1400),
+TX=[(.35,1.55,'CETTE ANNÉE…',96,BL,1330),(2.0,2.98,'UN HOMME.',112,BL,1330),(3.1,4.2,'UNE BAGUETTE.',112,BL,1330),(4.40,6.22,'ET UNE SEULE MISSION.',76,BL,1400),(6.48,7.72,'J’ai oublié le beurre.',84,JA,1400),
  (T+.55,T+2.35,'MISSION BAGUETTE',58,(255,206,150),640),(T+1.15,T+2.35,'BIENTÔT AU CINÉMA',74,BL,1480),(T+2.45,T+2.90,'ENFIN…',74,BL,1480),(T+2.95,T+5.5,'S’IL SE RÉVEILLE.',84,BL,1480)]
 def textes(t):
     c=Image.new('RGBA',(W,H),(0,0,0,0));d=ImageDraw.Draw(c);ok=0

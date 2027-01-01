@@ -105,6 +105,7 @@ Il faut `qwen-tts`, `sherpa-onnx`, `scipy` et ffmpeg.
 
 Fausse bande-annonce de film d'action, avec un rendu cinéma : Gérard marche la nuit sous la pluie avec sa baguette (environ 14 s, 1080×1920, 24 images par seconde).
 
+- `gerard-bande-annonce.mp4` : la vidéo prête à publier
 - `scene.py` : la rue, la pluie, la lumière et la caméra (Blender, moteur Cycles)
 - `mouv.py` et `marche.bvh` : un vrai mouvement humain appliqué au personnage
 - `titre.py` : le titre en lettres de métal
