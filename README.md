@@ -64,6 +64,20 @@ Les personnages et le décor viennent du dossier `sapin/`. Pour refaire la vidé
 
 Voix : Qwen3-TTS, de l'équipe Qwen (licence Apache 2.0). Ce sont des voix inventées, qui n'imitent personne.
 
+## À la caisse (dossier `caisse/`)
+
+Vidéo 3D au rythme rapide : les trois étapes à suivre quand quelqu'un te double à la caisse (environ 34 s, 33 plans, 1080×1920). La fin s'enchaîne avec le début.
+
+- `a-la-caisse.mp4` : la vidéo prête à publier
+- `texte.json` : la voix off et les pauses ; `voix/` : les voix enregistrées
+- `minutage.py` : le minutage et les petits sous-titres, calculés d'après les voix
+- `decor.js` : le supermarché, la rue, la cuisine et les objets ; `scene.js` : la mise en scène, plan par plan
+- `audio.py`, `render.js`, `build.sh` : le son, le rendu et l'assemblage
+
+Les personnages viennent du dossier `sapin/`. Pour refaire la vidéo : `npm install`, puis `bash caisse/build.sh`. Pour refaire les voix : voir `voix-ia/`.
+
+Voix : Qwen3-TTS, de l'équipe Qwen (licence Apache 2.0).
+
 ## Le Quatrième (dossier `serie/`)
 
 Mini-série 2D en 3 épisodes d'environ une minute (1080×1920) : trois colocataires découvrent un quatrième habitant.

@@ -1,5 +1,5 @@
 # Fabrique les personnages 3D à partir des données CC0 de MakeHuman.
-# Usage : python3 -I perso.py DOSSIER_MAKEHUMAN DOSSIER_GARDE_ROBE
+# Usage : python3 -I perso.py DOSSIER_MAKEHUMAN DOSSIER_GARDE_ROBE [personnages]
 import sys,json,os,glob,re,shutil,numpy as np
 MH,WR=map(os.path.abspath,sys.argv[1:3]);OUT=os.path.dirname(os.path.abspath(__file__))+'/perso/'
 D=MH+'/makehuman/data/';T=D+'targets/'
@@ -26,17 +26,17 @@ def interp(x,names):   # 0..1 -> poids sur min/average/max
     if x<.5:return [(names[0],1-2*x),(names[1],2*x)]
     return [(names[1],2-2*x),(names[2],2*x-1)]
 def shape(p):
-    V=BV.copy();o=p['age'];ages=[('young',1-o),('old',o)]
+    X=p.get('sexe','male');V=BV.copy();o=p['age'];ages=[('young',1-o),('old',o)]
     for a,wa in ages:
-        if wa:V+=wa*target(T+f'macrodetails/caucasian-male-{a}.target')
+        if wa:V+=wa*target(T+f'macrodetails/caucasian-{X}-{a}.target')
         for m,wm in interp(p['muscle'],['minmuscle','averagemuscle','maxmuscle']):
             for w,ww in interp(p['weight'],['minweight','averageweight','maxweight']):
                 k=wa*wm*ww
                 if k<1e-6:continue
-                V+=k*target(T+f'macrodetails/universal-male-{a}-{m}-{w}.target')
+                V+=k*target(T+f'macrodetails/universal-{X}-{a}-{m}-{w}.target')
                 h=p['height']-.5
-                if h:V+=k*abs(h)*2*target(T+f"macrodetails/height/male-{a}-{m}-{w}-{'max' if h>0 else 'min'}height.target")
-                V+=k*p.get('ideal',0)*target(T+f'macrodetails/proportions/male-{a}-{m}-{w}-idealproportions.target')
+                if h:V+=k*abs(h)*2*target(T+f"macrodetails/height/{X}-{a}-{m}-{w}-{'max' if h>0 else 'min'}height.target")
+                V+=k*p.get('ideal',0)*target(T+f'macrodetails/proportions/{X}-{a}-{m}-{w}-idealproportions.target')
     for f,k in p.get('fine',{}).items():
         for g in ([f.replace('*',s) for s in 'lr'] if '*' in f else [f]):V+=k*target(T+g+'.target')
     return V
@@ -57,7 +57,7 @@ def mhclo(f):
         if not a or a[0][0]=='#':continue
         if a[0]=='verts':m='v';continue
         if a[0]=='delete_verts':m='d';continue
-        if re.match('[a-z_]',a[0]):s[a[0]]=a[1:];m=None if m!='v' or a[0] else m;continue
+        if re.match('[a-z_]',a[0]):s[a[0]]=a[1:];m=m if m=='v' else None;continue
         if m=='v':R.append([float(x) for x in a] if len(a)>=9 else [int(a[0])]*3+[1,0,0,0,0,0])
         if m=='d':
             i=0
@@ -92,6 +92,7 @@ for i in np.where(inner)[0]:   # vraiment à l'intérieur : une autre surface pa
     inner[i]=((np.abs(_b[:,0]-BV[i,0])<.07)&(np.abs(_b[:,1]-BV[i,1])<.07)&(_b[:,2]>BV[i,2]+.12)).any()
 lip[inner]=-1   # intérieur de la bouche
 def build(name,p):
+    if sys.argv[3:] and name not in sys.argv[3:]:return
     V=shape(p);bodyI=sorted({x[0] for g,c in BF if g=='body' for x in c});y0=V[bodyI][:,1].min();blob=[];off=0;meshes=[]
     def put(a,t):
         nonlocal off
@@ -166,3 +167,5 @@ build('gerard',{'marge':.5,'gonfle':.08,'age':.5,'muscle':.4,'weight':.78,'heigh
  'habits':['bottom/toigo_wool_pants','top/namuhekam_male_polo_shirt','shoes/shoes01','eyebrows/eyebrow001','facial_hair/moustache_viking','glasses/toigo_round_glasses_leopard']})
 build('noel',{'marge':.25,'gonfle':.2,'age':.72,'muscle':.45,'weight':.95,'height':.62,'fine':{'nose/nose-volume-incr':.8,'head/head-fat-incr':.7,'stomach/stomach-pregnant-incr':1.5,'stomach/stomach-tone-decr':1},
  'habits':['bottom/toigo_wool_pants','top/toigo_fisherman_sweater','shoes/toigo_ankle_boots_male','eyebrows/eyebrow001','facial_hair/beard_viking','facial_hair/moustache_viking','hat/joepal_xmas_cap']})
+build('caissiere',{'sexe':'female','marge':.3,'gonfle':.05,'age':.25,'muscle':.45,'weight':.55,'height':.5,'ideal':.3,'fine':{'eyes/*-eye-scale-incr':.35,'nose/nose-scale-horiz-incr':.2},
+ 'habits':['bottom/toigo_wool_pants','top/toigo_basic_tucked_t-shirt','shoes/shoes01','hair/ponytail01','eyebrows/eyebrow001']})
