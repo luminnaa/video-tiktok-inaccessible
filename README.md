@@ -100,3 +100,18 @@ Voix : Supertonic 3, de Supertone (modèle sous licence OpenRAIL-M).
 - `pose.py` : coupe les silences et égalise le volume
 
 Il faut `qwen-tts`, `sherpa-onnx`, `scipy` et ffmpeg.
+
+## Gérard, la bande-annonce (dossier `cinema/`)
+
+Fausse bande-annonce de film d'action, avec un rendu cinéma : Gérard marche la nuit sous la pluie avec sa baguette (environ 14 s, 1080×1920, 24 images par seconde).
+
+- `scene.py` : la rue, la pluie, la lumière et la caméra (Blender, moteur Cycles)
+- `mouv.py` et `marche.bvh` : un vrai mouvement humain appliqué au personnage
+- `titre.py` : le titre en lettres de métal
+- `pellicule.py` et `montage.py` : la finition (halos, grain), les textes et l'assemblage
+- `audio.py` : la musique, la pluie et le mixage des voix (dossier `son/`)
+- `build.sh` : tout refaire, en environ 1 h 15
+
+Personnage et vêtements : [MakeHuman](http://www.makehumancommunity.org/) et sa communauté (CC0). Police : Anton (licence OFL). Voix : Qwen3-TTS, de l'équipe Qwen (licence Apache 2.0) ; ce sont des voix inventées.
+
+Mouvement : « The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. » Conversion BVH de Bruce Hahne.
