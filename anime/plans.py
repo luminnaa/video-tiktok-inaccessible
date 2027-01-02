@@ -128,14 +128,14 @@ def plan8(P):   # la fuite ; Noé dernier
     def f(t):
         T=P.deb+t
         for a,nom,x,y,dt in A:joue(a,nom,dt+t*1.22,(x,y,0),0,T)
-        n.expression('peur');v.expression('peur',.8);v.bouche(P.voix('VICTOR',t));o.t=t;o.pose('marche',.2+t*.62);o.place((-.2,1.6-4.6*t,0),0);o.oeil(2.5,1);o.fissures(1.4);DE.cendres(T,500,(0,-16,2),(7,12,5),(.1,-1.2,-.3),.1);yv=v.point('head').y;cam((.05,yv-2.35-.5*min(1,t),.62),(.12,yv+6,2.15),23,v.point('head'),3.2,.06+.05*math.sin(t*5),t,8)
+        n.expression('peur');v.expression('peur',.8);v.bouche(P.voix('VICTOR',t));o.t=t;o.pose('marche',.2+t*.62);o.place((-.2,1.6-4.6*t,0),0);o.oeil(2.5,1);o.fissures(1.4);DE.cendres(T,500,(0,-16,2),(7,12,5),(.1,-1.2,-.3),.1);vh=v.point('head');yv=vh.y;cam((vh.x*.75-.25,yv-2.35-.5*min(1,t),.62),(vh.x*.55-.10,yv+6,2.15),23,v.point('head'),3.2,.06+.05*math.sin(t*5),t,8)
     return f,None
 def plan9(P):   # Victor referme la porte
     import humains as HU
     d=salle(-34,-16,porte=.2);v=HU.Victor();tp=P.choc('porte',0,1.);y=d.porte['fente'].y-.95;d.embrume();cle=aire((-.5,-27.6,2.5),(0,y,1.68),.5,.9,(.75,.85,1.),26)
     def f(t):
         k=.155*(1-entre(tp-.34,tp,t))+.012*(1-E_(0,.5,t));d.regle_porte(k,.8);T=P.deb+t;v.expression('triste' if 0 else 'neutre',1,{'triste':.55*E_(0,.4,t),'hautsourcil':.2});v.bouche(P.voix('VICTOR',t));v.regard(0,-.25-.5*E_(.75,1.,t));joue(v,'debout_heros',1+t*.7,(0,y,0),pi,T);h=v.face()[0];DE.cendres(T,300,(0,-28.5,1.7),(2,3,2.4),(.0,.25,-.2),.3);z=E_(0,P.duree,t)
-        cam((.04,-26.7-.45*z,1.66),(0,y,h.z-.05),122,h,3.2,0,t,.8)
+        cam((.03,-28.55-.30*z,1.67),(0,y,h.z-.03),118,h,3.2,0,t,.8)
     return f,None
 def plan10(P):   # il frappe la porte
     import humains as HU
