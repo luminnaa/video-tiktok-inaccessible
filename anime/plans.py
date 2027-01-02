@@ -135,7 +135,7 @@ def plan9(P):   # Victor referme la porte
     d=salle(-34,-16,porte=.2);v=HU.Victor();tp=P.choc('porte',0,1.);y=d.porte['fente'].y-.95;d.embrume();cle=aire((-.5,-27.6,2.5),(0,y,1.68),.5,.9,(.75,.85,1.),26)
     def f(t):
         k=.155*(1-entre(tp-.34,tp,t))+.012*(1-E_(0,.5,t));d.regle_porte(k,.8);T=P.deb+t;v.expression('triste' if 0 else 'neutre',1,{'triste':.55*E_(0,.4,t),'hautsourcil':.2});v.bouche(P.voix('VICTOR',t));v.regard(0,-.25-.5*E_(.75,1.,t));joue(v,'debout_heros',1+t*.7,(0,y,0),pi,T);h=v.face()[0];DE.cendres(T,300,(0,-28.5,1.7),(2,3,2.4),(.0,.25,-.2),.3);z=E_(0,P.duree,t)
-        cam((.03,-28.55-.30*z,1.67),(0,y,h.z-.03),118,h,3.2,0,t,.8)
+        cam((.03,-28.55-.30*z,1.67),(0,y,h.z-.01),140,h,3.2,0,t,.8)
     return f,None
 def plan10(P):   # il frappe la porte
     import humains as HU
@@ -163,7 +163,7 @@ def plan12(P):   # il ramasse une vieille épée au pied d'une statue
     return f,None
 def plan13(P):   # il court vers le Colosse
     import humains as HU
-    d=salle(-31,20,porte=0.);n=HU.Noe(False);e=epee_rouillee();y=-9.;L=[aire((-1.6,0,2.6),(0,0,1.3),.8,1.,FROID,130),aire((1.8,0,1.6),(0,0,1.3),.5,1.4,BR,150),aire((0,0,3.6),(0,0,1.4),1.,.6,FROID,90)];d.embrume()
+    d=salle(-31,20,porte=0.);n=HU.Noe(False);e=epee_rouillee();y=-9.;L=[aire((-1.6,0,2.6),(0,0,1.3),.8,1.,FROID,80),aire((1.8,0,1.6),(0,0,1.3),.5,1.4,BR,150),aire((0,0,3.6),(0,0,1.4),1.,.6,FROID,90)];d.embrume()
     def f(t):
         T=P.deb+t;u=.25+t*.92;n.expression('cri',E_(0,.2,t)*.9+.1,{'bouche':.05*math.sin(t*40)});n.regard(0,.35);joue(n,'charge',min(u,1.72),(0,y,0),pi,T);enmain(e,n);h=n.face()[0];yy=n.point('spine01').y;q=E_(0,P.duree,t)
         for l,(a,b,c) in zip(L,((-1.6,1.3,2.6),(1.7,1.9,1.1),(.2,-1.5,3.0))):l.location=(a,yy+b,c);vise(l,(0,yy,1.4))
@@ -291,9 +291,9 @@ def H_22():return globals().get('_H22',[])
 # --- plans ajoutés (numéros 23 à 28 : leur place dans le film est donnée par le minutage)
 def plan23(P):   # après le 4 : Noé au seuil de la Faille
     import humains as HU
-    d=DE.rue();DE.faille(0.);n=HU.Noe(True);y=d.faille.y-3.2;tp=P.choc('passage',0,1.15);L=aire((1.35,y+.95,1.95),(0,y,1.62),.5,1.3,BR,16);aire((-1.1,y-.8,2.3),(0,y,1.6),.4,.9,(.50,.66,1.),30);d.embrume()
+    d=DE.rue();DE.faille(0.);n=HU.Noe(True);y=d.faille.y-3.2;tp=P.choc('passage',0,1.15);L=aire((1.35,y+.95,1.95),(0,y,1.62),.5,1.3,(1.,.60,.33),11);aire((-1.1,y-.8,2.3),(0,y,1.6),.4,.9,(.50,.66,1.),30);d.embrume()
     def f(t):
-        T=P.deb+t;DE.faille(T,.22);e=entre(tp-.45,P.duree,t);L.data.energy=16*(1+.18*math.sin(t*13)+.1*math.sin(t*29)+3*e);n.expression('peur',.30*(1-E_(.7,1.,t)),{'fache':.45*E_(.7,1.,t),'moue':.25*math.exp(-((t-.55)/.14)**2)});n.regard(.05,.42);joue(n,'marche_lourde',1.2+t*.55,(0,y-.5+.0*t,0),pi,T);c,av,_=n.face();DE.cendres(T,420,c+V3((0,.4,0)),(2,2.4,2.2),(.1,.9+3*e,.1),.55,.7);k=E_(0,P.duree,t)
+        T=P.deb+t;DE.faille(T,.12);e=entre(tp-.45,P.duree,t);L.data.energy=11*(1+.18*math.sin(t*13)+.1*math.sin(t*29)+1.5*e);n.expression('peur',.30*(1-E_(.7,1.,t)),{'fache':.45*E_(.7,1.,t),'moue':.25*math.exp(-((t-.55)/.14)**2)});n.regard(.05,.42);joue(n,'marche_lourde',1.2+t*.55,(0,y-.5+.0*t,0),pi,T);c,av,_=n.face();DE.cendres(T,420,c+V3((0,.4,0)),(2,2.4,2.2),(.1,.9+3*e,.1),.55,.7);k=E_(0,P.duree,t)
         cam(c+V3((.30-.12*k,1.10-.16*k,-.06)),c+V3((0,0,.01)),88,c,2.2,-.03+.05*k,t,2.)
     return f,None
 def plan24(P):   # après le 12 : un pas du Colosse
