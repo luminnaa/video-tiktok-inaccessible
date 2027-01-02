@@ -114,9 +114,9 @@ LIGNES=[('1a',1,'NOE','Je suis mort sept fois.'),('2a',2,'NOE',"Ça, c'est la pr
 ORDRE=(1,2,3,4,23,5,6,7,8,9,10,11,12,24,13,25,14,15,16,17,26,18,19,27,20,28,21,22)     # ordre dans le temps (23 à 28 : plans ajoutés)
 # plan : (durée voulue, [(début voulu de chaque voix, blanc minimal avant)], blanc minimal après la dernière voix)
 CAL={1:(2.5,[(.70,0)],.2),2:(1.75,[(.15,0)],.15),3:(.9167,[],0),4:(3.625,[(.25,0)],.25),5:(2.25,[(.45,0)],.35),6:(1.5,[],0),7:(1.625,[],0),8:(2.25,[(.35,0)],.7),9:(1.5,[(.25,0)],.5),10:(2.,[(.30,0)],.2),
-11:(2.25,[(.40,0)],.1),12:(1.75,[(.72,0)],.2),13:(1.75,[(.40,0)],.0),14:(1.375,[],0),15:(3.25,[(.75,0),(2.15,.3)],.3),16:(5.25,[(.15,0),(2.6,.25),(4.35,.25)],.3),17:(2.75,[(.72,0),(1.84,.12)],.2),18:(2.,[],0),19:(1.5,[],0),20:(2.,[],0),21:(2.,[(.85,0)],.25),22:(3.,[(.42,0)],.25),
+11:(2.25,[(.40,0)],.1),12:(1.75,[(.72,0)],.2),13:(1.75,[(.40,0)],.0),14:(1.375,[],0),15:(3.25,[(.75,0),(2.15,.3)],.3),16:(5.25,[(.15,0),(2.6,.25),(4.35,.25)],.3),17:(2.75,[(.70,0),(1.84,.12)],.13),18:(2.,[],0),19:(1.5,[],0),20:(2.,[],0),21:(2.,[(.85,0)],.25),22:(3.,[(.42,0)],.25),
 23:(1.5,[],0),24:(.9167,[],0),25:(.7917,[],0),26:(1.4167,[],0),27:(2.,[],0),28:(1.4167,[],0)}
-EST={'1a':1.5,'2a':1.3,'4a':3.1,'12a':.75,'15b':.65,'16b':1.4,'17a':1.05,'21a':.9}       # durées supposées tant qu'une voix manque
+EST={'1a':1.5,'2a':1.3,'4a':3.1,'12a':.75,'15b':.65,'16b':1.4,'17a':1.0,'21a':.9}       # durées supposées tant qu'une voix manque
 # phrases et groupes de sous-titres ; entre deux phrases il y a un vrai silence dans la voix
 GROUPES={'4a':[['Les autres','combattent.'],['Moi…'],['je porte','les sacs.']],'10a':[['Ouvrez !'],['Ouvrez !']],'16a':[['Tu as couru','vers lui.'],['Pourquoi ?']],'22a':[['Petit…'],["C'était",'le plus faible.']],'1a':[['Je suis mort','sept fois.']],'2a':[["Ça, c'est",'la première.']],'16b':[["J'avais plus rien",'à perdre.']]}
 def lire_voix(k):
@@ -265,12 +265,12 @@ def tutti(M,O,t,d,mel,acc,v=.9,g=1.,cho=1.,att=.012,rel=.35):
     """l'orchestre entier sur un accord, thème aux cors et aux violons"""
     F=[(0,1),(.12,1),(.4,.78),(d+rel,.7)]
     for n,p in((mel,-.35),(mel-12,-.2)):add(M,t,O.cor.note(n,d,v,att,rel,F),.95*g,p);add(M,t+.008,O.cor.note(n,d,v*.97,att,rel,F)[:,::-1],.6*g)
-    add(M,t,O.trp.note(mel+(12 if v>.9 and mel<68 else 0),d,v,att,rel,F),.42*g)
+    add(M,t,O.trp.note(mel,d,v,att,rel,F),.55*g,.15)
     for n in acc:
         if 38<=n<=62:add(M,t,O.trb.note(n,d,v,att,rel,F),.55*g)
         if n>=50:add(M,t,(O.va if n<62 else O.vn).note(n,d,v,.03,rel),.42*g)
     b=acc[0];add(M,t,O.tub.note(b+(12 if b<31 else 0),d,v,att,rel,F),.8*g);add(M,t,O.cb.note(b,d,v,.01,rel),.9*g);add(M,t,O.vc.note(b+12 if b<36 else b,d,v,.01,rel),.9*g)
-    for o in(0,12):add(M,t,O.vn.note(mel+o,d,v,.02,rel),.5*g)
+    for o,q in((0,.62),(12,.26)):add(M,t,O.vn.note(mel+o,d,v,.02,rel),q*g)
     if cho:
         for n in acc[2:]:add(M,t,choeur(n,d,'a' if n>55 else 'o',.55*g*cho,.06,rel,8))
         add(M,t,choeur(mel,d,'a',.9*g*cho,.05,rel,10));add(M,t,choeur(mel-12,d,'o',.9*g*cho,.05,rel,10))
@@ -298,8 +298,8 @@ def musique(D,C,T,N):
     a,b=d(4),f(4);osti(M,O,a+.15,b-.05,.2,(50,0,50,53,50,0,57,50,50,0,50,58,57,0,53,50),.15,.4,.50,False)
     add(M,a,O.cb.note(38,b-a,.35,.3,.3),.5);add(M,a+.2,O.vnt.note(81,b-a-.1,.15,1.,.3),.16);add(M,a+.3,O.va.note(57,b-a-.3,.2,.8,.4),.25);add(M,a+1.9,O.cor.note(50,.9,.2,.1,.3),.26,-.3);add(M,a+2.75,O.cor.note(57,b-a-2.6,.2,.12,.7),.28,-.3)
     # 23. le seuil : la faille aspire tout, puis plus rien
-    a=d(23);b=c('passage');l=b-a;osti(M,O,a,b,.1,(50,62,50,63,50,62,50,65),.35,.85,.55,True);add(M,a,O.vct.note(45,l,.8,.3,.03,[(0,.15),(l,1)]),.7,-.3);add(M,a,O.vct.note(46,l,.8,.5,.03,[(0,.05),(l,1)]),.6,.3)
-    for n in(57,62,64,69):add(M,a,choeur(n,l,'a',.5,.3,.03,8,[(0,.1),(l,1.2)]))
+    a=d(23);b=c('passage');l=b-a;osti(M,O,a,b,.1,(50,62,50,63,50,62,50,65),.35,.95,.85,True);add(M,a,O.vct.note(45,l,.8,.3,.03,[(0,.15),(l,1)]),.7,-.3);add(M,a,O.vct.note(46,l,.8,.5,.03,[(0,.05),(l,1)]),.6,.3)
+    for n in(57,62,64,69):add(M,a,choeur(n,l,'a',.85,.3,.03,8,[(0,.1),(l,1.2)]))
     # 5. la salle : chœur grave, immense
     a,b=d(5),f(6);add(P,a,boum(.5,3.,32,1.2));l=f(5)-a
     for n,g in((38,.9),(45,.8),(50,.8),(53,.6),(57,.35)):add(M,a,choeur(n,l,'o',g*.75,.35,.9,12))
@@ -375,10 +375,10 @@ def musique(D,C,T,N):
     t=c('blocage');z=d(27)-t;tutti(M,O,t,z*.97,62,(38,45,50,57,62,65,69),1.,1.08,1.35,rel=.12);add(P,t,boum(1.25,3.,34,1.4));add(P,t,coup('VSCO 1 Percussion/varMetal/Cymbals/clash/crash_hit_fff_loose_2.wav',.36));osti(M,O,t,t+z-.15,.1,(62,62,65,62,69,62,65,62),.9,.5,.6,True)
     # 27. il sort de la poussière : le thème en entier, large, chanté. Le MI reste ouvert : c'est la lame qui le coupe
     a=d(27);T7=[a,c('marche',0),a+.85,c('marche',1),c('lame')]
-    for k,(n,A) in enumerate(zip(THEME,(RE,FA,SIB,DO))):
+    for k,(n,A) in enumerate(zip(THEME[:3]+(76,),(RE,FA,SIB,DO))):      # ici, et ici seulement, le triton monte
         t=T7[k];z=T7[k+1]-t;tutti(M,O,t,z*.99,n,A,.9,.66+.04*k,1.5,att=.03,rel=.16 if k<3 else .02)
-        for o,g in((0,.55),(12,.55)):add(M,t,O.vn.note(n+o,z,.95,.04,.14,[(0,.75),(z*.6,1.1),(z+.14,1.)]),g,.35)
-        add(M,t,choeur(n+12 if n+12<=82 else n,z,'a',.62,.06,.14,14));add(M,t,choeur(A[0]+12 if A[0]<36 else A[0],z,'o',.7,.05,.14,12));add(M,t,O.cor.note(n,z,1.,.02,.14),.5,.3)
+        for o,g in((0,.75),(12,.30 if k else 0)):add(M,t,O.vn.note(n+o,z,.95,.04,.14,[(0,.75),(z*.6,1.1),(z+.14,1.)]),g,.35)
+        add(M,t,choeur(n,z,'a' if k else 'o',.80 if k else 1.,.06,.14,16));add(M,t,choeur(A[0]+12 if A[0]<36 else A[0],z,'o',.7,.05,.14,12));add(M,t,O.cor.note(n,z,1.,.02,.14),.5,.3)
     l=T7[4]-a;y=lire(VSCO+'/Percussion/Timpani/Rolls/Timpani2_Roll_v3_rr1_Sum.wav');add(P,a,doux(pic(y[:int(l*sr)]),.2,.02)*np.linspace(.35,1,int(l*sr))[:len(y),None],.30)
     # 20, 28. silence, puis le géant tombe : SI bémol, DO… et RÉ MAJEUR, la seule lumière de l'épisode
     t=c('effondrement');u=d(28);v=c('chute');add(P,t,boum(.7,2.6,36,1.5))
@@ -404,7 +404,7 @@ def bruitages(D,C,R,N):
     # X : près, H : dans la grande salle (réverbération), A : ambiances
     t=.12
     for g in(.95,1.):add(X,t,coeur(g),.9);t+=.92
-    add(A,0,vent(f(2)+.2)*env(f(2)+.2,(0,0),(.6,.5),(f(2),.8),(f(2)+.2,0))[:,None],.09);add(A,.1,cendre(f(2),16),.55);add(H,c('yeux_heaume'),flamme(1.,.85),.62)
+    add(A,0,vent(f(2)+.2)*env(f(2)+.2,(0,0),(.6,.5),(f(2),.8),(f(2)+.2,0))[:,None],.09);add(A,.1,cendre(f(2),16),.55);add(H,c('yeux_heaume'),flamme(1.,.85,1.3),.95)
     add(X,d(2)+.15,np.stack([fl(nz(1.3),150,900) for _ in(0,1)],1)*(np.hanning(int(1.3*sr))*(.6+.4*np.sin(2*np.pi*5.5*tt(1.3))))[:,None],.20)        # la cape claque
     add(X,c('titre'),flamme(1.1,.7,1.3),.55)
     # 4. rue, faille : bourdonnement chaud, vent, pas mouillés de l'équipe, sac qui brinquebale
@@ -415,8 +415,8 @@ def bruitages(D,C,R,N):
         while u<f(4)-.1:add(A,u+rg.uniform(-.02,.02),pas(.5,.1,1.5),.17,(-.6,.1,.6)[k]);u+=.60+.03*k
     for u in np.arange(a+.32,f(4)-.1,.66):add(X,u,pas(.9,.35,1.4),.26,.25);add(X,u+.06,coup('VSCO 1 Percussion/varMetal/various/cabasa_3.wav',.5,.7,.2),.09,.3)
     # 23. le seuil : la faille gronde, il avale sa salive, il entre… et le son tombe dans la salle
-    a=d(23);b=c('passage');l=b-a;t=tt(l);q=sat(sum(np.sin(2*np.pi*h*49*t+h)*g for h,g in((1,1),(2,.8),(3,.6),(5,.45),(7,.3),(11,.15)))*(1+.3*fl(nz(l),b=14)*8),1.3);add(X,a,st(q*env(l,(0,.35),(l,1.))),.20);add(X,a,np.stack([fl(nz(l),60,420) for _ in(0,1)],1)*env(l,(0,.3),(l,1.))[:,None],.42);add(X,a,cendre(l,55)*env(l,(0,.5),(l,1.2))[:,None],.85)
-    add(X,b-.62,st(souffle_air(.62,300,3200,1,.985)),.60);o=souffle(.45);add(X,a+.16,st(doux(o,.05,.08)),.16);t=tt(.09);add(X,a+.72,sw(190-700*t)*np.sin(np.pi*t/.09)**2+.5*fl(nz(.09),900,2600)*np.exp(-t*60),.16)
+    a=d(23);b=c('passage');l=b-a;t=tt(l);q=sat(sum(np.sin(2*np.pi*h*49*t+h)*g for h,g in((1,1),(2,.8),(3,.6),(5,.45),(7,.3),(11,.15)))*(1+.3*fl(nz(l),b=14)*8),1.3);add(X,a,st(q*env(l,(0,.35),(l,1.))),.30);add(X,a,np.stack([fl(nz(l),60,420) for _ in(0,1)],1)*env(l,(0,.3),(l,1.))[:,None],.62);add(X,a,cendre(l,55)*env(l,(0,.5),(l,1.2))[:,None],.85)
+    add(X,b-.62,st(souffle_air(.62,300,3200,1,.985)),.95);o=souffle(.45);add(X,a+.16,st(doux(o,.05,.08)),.16);t=tt(.09);add(X,a+.72,sw(190-700*t)*np.sin(np.pi*t/.09)**2+.5*fl(nz(.09),900,2600)*np.exp(-t*60),.16)
     # 5-6. la salle : grondement de pierre, pas perdus, poussière qui tremble
     a,l=d(5),f(6)-d(5);g=np.stack([fl(nz(l),b=130) for _ in(0,1)],1);add(A,a,g*env(l,(0,.3),(f(5)-a,.35),(l,1.))[:,None],.55);add(A,a,vent(l),.05)
     for u in np.arange(a+.15,a+1.7,.31):add(H,u,pas(.5,0,.6),.20,rg.uniform(-.5,.5))
@@ -429,7 +429,7 @@ def bruitages(D,C,R,N):
         while u<f(8):add(H,u,pas(.9,.15),.26,(-.7,-.2,.3,.7)[k]);u+=.27+.012*k
     for u in np.arange(d(8)+.1,f(8),.30):add(X,u,pas(1.,.5),.34,.1);add(X,u+.04,coup('VSCO 1 Percussion/varMetal/various/cabasa_%d.wav'%(1+int(u*9)%5),.5,.7,.2),.13,.1)
     b=c('porte_boum');a=f(8)-.55;l=b-a;t=tt(l);gr=(fl(nz(l),60,260)*1.3+fl(nz(l),300,1400)*.45)*(.55+.45*np.sign(np.sin(2*np.pi*np.cumsum(np.interp(t,[0,l],[17,11]))/sr)))*env(l,(0,0),(.15,1),(l-.02,.8),(l,0));add(H,a,sat(st(gr),1.4),.50);add(H,a,coup('VSCO 1 Percussion/varMetal/Gong/gong_scrape_2.wav',1,.5)[:int(l*sr)],.24)
-    add(H,b,boum(1.25,2.6,40,1.9));add(H,b,coup('VSCO 1 Percussion/varMetal/various/brake_fff_2.wav',1,.32,2.),.55);add(H,b+.05,coup('VSCO 1 Percussion/varMetal/Gong/gong_smack_low_1.wav',1,.6,2.),.45);add(H,b+.02,debris(1.1,30),.35);add(H,b+.16,coup(METAL[1],1,.38,1.),.30)
+    add(H,b,boum(1.25,2.6,40,1.9));add(H,b,coup('VSCO 1 Percussion/varMetal/various/brake_fff_2.wav',1,.32,2.),.85);add(H,b+.05,coup('VSCO 1 Percussion/varMetal/Gong/gong_smack_low_1.wav',1,.6,2.),.45);add(H,b+.02,debris(1.1,30),.35);add(H,b+.16,coup(METAL[1],1,.38,1.),.30)
     # 10. les poings sur la porte
     for k,u in enumerate(C['poing_porte']):add(H,u,coup('VSCO 1 Percussion/drums/bass/bdrum_muted_fff_%d.wav'%(1+k%2),1,1.25,.6),.85);add(H,u,coup(METAL[1],1,.42,.7),.20);add(H,u,fl(nz(.04),300,2600)*np.exp(-tt(.04)*110),.7)
     u=d(10)+.05;k=0
@@ -439,7 +439,7 @@ def bruitages(D,C,R,N):
     add(H,d(11)+1.25,boum(.45,1.8,30,1.8));add(H,d(11)+1.3,debris(.8,16),.16)
     if '11s' not in R:add(X,d(11)+.30,rev(souffle(1.65),PIECE,.15),.20)
     # 12. l'épée rouillée
-    u=c('epee_ramassee');add(H,u-.16,doux(coup('Percussion/susCymb1-scrape1_v1.wav',1,.8)[:int(.6*sr)],.05,.3),.22);add(H,u+.02,coup('VSCO 1 Percussion/varMetal/various/brake_mf_1.wav',1,.9,1.2),.14);add(H,u+.45,coup(METAL[2],.5,1.3,.8),.07)
+    u=c('epee_ramassee');add(H,u-.16,doux(coup('Percussion/susCymb1-scrape1_v1.wav',1,.8)[:int(.42*sr)],.05,.2),.22);add(H,u+.02,coup('VSCO 1 Percussion/varMetal/various/brake_mf_1.wav',1,.9,1.2),.14);add(H,u+.78,coup(METAL[2],.5,1.3,.8),.08)
     # 24. le pied s'abat
     u=c('pied');add(H,d(24),st(souffle_air(u-d(24),1400,120,1,.95)),.55);add(H,u,boum(.95,2.6,32,1.7));add(H,u+.01,pierres(1.3,70,.9,1.6),.6);add(H,u+.02,debris(1.,40),.55);add(H,u,fl(nz(.25),200,3500)*np.exp(-tt(.25)*18),.7)
     # 13. la course
@@ -461,16 +461,16 @@ def bruitages(D,C,R,N):
     # 26. le poing se ferme sur la braise
     a=d(26);u=c('poigne');l=u-a;add(X,a,cendre(f(26)-a,30),.6);add(X,a,np.stack([fl(nz(l),120,900) for _ in(0,1)],1)*env(l,(0,.1),(l,1.))[:,None],.22);add(X,u-.10,fl(nz(.16),300,1800)*np.hanning(int(.16*sr)),.30);add(X,u-.35,st(souffle_air(.35,400,3600,1,.98)),.45);add(X,u,flamme(1.4,1.3,1.8),.95);add(X,u,sub(44,1.2,3,2.2),.7)
     # 18. l'armure se ferme, pièce par pièce
-    for k,n in enumerate(('gantelet','epaule','plastron','heaume')):add(H,c(n)-.12,plaque(k,1.,(.78,.66,.54,.46)[k]),.85 if k<3 else 1.,(-.45,.45,0,0)[k])
+    for k,n in enumerate(('gantelet','epaule','plastron','heaume')):add(H,c(n)-.12,plaque(k,1.,(.78,.66,.54,.46)[k]),1.3 if k<3 else 1.5,(-.45,.45,0,0)[k])
     add(H,c('heaume')+.10,coup(METAL[1],1,.5,.9),.35);add(H,c('yeux_chevalier'),flamme(.8,1.2,1.4),1.05)
     # 19. le poing s'abat… bloqué
     u=c('blocage');add(X,d(19)-.06,st(souffle_air(u-d(19)+.05,2200,140,1,.93)),.85);add(H,d(19),rugit(u-d(19)+.1,.8),.35)
     add(H,u,coup(METAL[0],1,.34,2.),.75);add(H,u,coup(METAL[1],1,.27,2.),.7);add(H,u,fl(nz(.3),300,7000)*np.exp(-tt(.3)*16),.9);add(H,u+.03,debris(1.1,60),.6);add(H,u+.05,pierres(1.,40,.8,1.5),.55);add(H,u,sub(30,1.6,2,4),.8)
     # 27. il marche : deux pas de fer dans la pierre
     add(A,d(27),vent(2.)*env(2.,(0,1.),(2.,.5))[:,None],.16);add(H,d(27),debris(1.6,34),.28);add(A,d(27),cendre(2.,26),.6)
-    for k,u in enumerate(C['marche']):add(H,u,pas(1.1,1.,1.3),1.);add(H,u,sub(48,.9,6,2.4),.8);add(H,u,coup(METAL[1],1,.40+.05*k,1.3),.34,-.15+.3*k);add(H,u+.03,coup(METAL[0],1,.62-.05*k,.8),.20,.15-.3*k);add(H,u+.02,debris(.5,16),.35);[add(H,u+.05+.03*i,coup('VSCO 1 Percussion/varMetal/various/cabasa_%d.wav'%(1+i),1,.7,.14),.12,rg.uniform(-.5,.5)) for i in range(5)]
+    for k,u in enumerate(C['marche']):add(H,u,pas(1.1,1.,1.3),1.);add(H,u,sub(48,.9,6,2.4),.8);add(H,u,coup(METAL[1],1,.46+.05*k,1.3),.75,-.15+.3*k);add(H,u+.03,coup(METAL[0],1,.72-.05*k,.8),.45,.15-.3*k);add(H,u,fl(nz(.14),350,4200)*np.exp(-tt(.14)*30),.75);add(H,u+.02,debris(.5,16),.35);[add(H,u+.05+.03*i,coup('VSCO 1 Percussion/varMetal/various/cabasa_%d.wav'%(1+i),1,.7,.14),.12,rg.uniform(-.5,.5)) for i in range(5)]
     # 20. un trait de lumière, le silence, la chute
-    add(Q,c('lame'),rev(lame(1.),SCENE,.10),.62);add(Q,c('fente'),coup('VSCO 1 Percussion/drums/bass/bdrum_special_sidehit.wav',1,.7,.5),.35);add(Q,c('fente'),debris(.25,14),.45)
+    add(Q,c('lame'),rev(lame(1.),SCENE,.10),1.0);add(Q,c('fente'),coup('VSCO 1 Percussion/drums/bass/bdrum_special_sidehit.wav',1,.7,.5),.35);add(Q,c('fente'),debris(.25,14),.45)
     u=c('effondrement');add(H,u,pierres(1.3,60,.8,.5),.70);v=c('chute');add(H,v,pierres(2.6,190,1.1,1.0),1.10);add(H,v,boum(1.,2.6,30,1.5),.7);add(H,v+.1,debris(1.8,60),.5);add(H,v,np.stack([fl(nz(2.4),900,7000) for _ in(0,1)],1)*env(2.4,(0,0),(.25,1),(2.4,0))[:,None]**1.5,.10)
     # 21. cendres
     l=T_(D)-d(21);add(A,d(21),cendre(l,18),.60);add(A,d(21),vent(l),.06);add(X,d(21)+.25,coup(METAL[2],.4,.55,1.),.07)
@@ -520,6 +520,7 @@ def mixe():
     k=.012;w=rampe(N,[(0,1),(c('passage')-.004,1),(c('passage')+.012,0),(D[5][0]-.02,0),(D[5][0],1),(c('impact')-.002,1),(c('impact')+k,0),(c('braise')-.05,0),(c('braise'),1),(c('lame')-.02,1),(c('lame')+.01,0),(c('effondrement')-.03,0),(c('effondrement')-.005,1)])
     for t,q in((c('titre'),.07),(c('impact'),.06),(c('blocage'),.10)):w*=rampe(N,[(0,1),(t-q-.03,1),(t-q,.12),(t-.012,.12),(t-.004,1)])     # une aspiration juste avant les grands coups
     wb=rampe(N,[(0,1),(c('porte_boum')-.02,1),(c('porte_boum')+.06,.15),(c('porte_boum')+.25,1),(D[11][0]+.05,1),(D[11][0]+.35,.12),(D[12][0]-.1,.12),(D[12][0],1)])
+    for t in C['gantelet']+C['epaule']+C['plastron']+C['heaume']+C['marche']:M*=rampe(N,[(0,1),(t-.012,1),(t,.55),(t+.10,.68),(t+.24,1)])      # l'acier passe devant la musique
     M*=w*wb;P*=w;H*=w;X*=w;A*=np.maximum(w,rampe(N,[(c('passage'),1),(c('passage')+.05,.35),(D[5][0]+.3,1)])*rampe(N,[(D[5][0]+.3,1),(D[5][0]+.31,0)]))
     # la musique s'écarte sous la voix : un peu partout, beaucoup dans la bande de la parole
     e=np.convolve(np.abs(sec),np.ones(2400)/2400,'same');e=np.clip(e/.045,0,1);e=np.convolve(np.pad(e,(0,4800)),np.hanning(9600)/4800,'same')[:N];e=np.maximum(e,np.roll(e,-2400))[:,None]

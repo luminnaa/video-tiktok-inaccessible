@@ -4,3 +4,4 @@ a.wav
 .env*
 cinema/g/
 __pycache__/
+anime/perso/h-*.npz

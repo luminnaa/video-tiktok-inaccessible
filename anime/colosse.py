@@ -522,7 +522,7 @@ class Colosse:
     def tranche(s,k,angle=.75):
         """k 0..1 sur duree_tranche secondes : trait de lumière, glissement, effondrement. angle : inclinaison du coup en radians (0 = horizontal, pi/2 = vertical), lue sur la pose en cours."""
         s._coupe_off();C=s._decoupe(angle);s._act=True;s._tr=(k,angle);t=k*s.duree_tranche;G=C['groupe'];q=lisse(0,.04,t)*(1-.25*lisse(.2,.6,t))*(1-.88*lisse(1.05,2.3,t));s.regle('coupe',1.5*q);f=(1.-.35*lisse(0,.2,t)-.65*lisse(.7,2.1,t))*s.f_fis;s.regle('feu',f)
-        s.regle('oeil',s.f_oeil*(1-lisse(.25,.75,t))*(1 if t<.2 else .6+.4*math.sin(t*61)));s._eclaire(1-lisse(.1,.6,t));s._lame(C,300*q*(1-lisse(.9,1.5,t)),t);pts=[]
+        s.regle('oeil',s.f_oeil*(1-lisse(.25,.75,t))*(1 if t<.2 else .6+.4*math.sin(t*61)));s._eclaire(1-lisse(.1,.6,t));s._lame(C,190*q*(1-lisse(.9,1.5,t)),t);pts=[]
         for n,o in s.ob.items():o.hide_render=n in C['coupes'] or n=='globe' and t>.75
         for m in C['mo']:
             o=m['o'];o.hide_render=o.hide_render and 'neuf' not in m;tl=m['lache']
@@ -561,14 +561,14 @@ def _humain(pos,cap,T=1467):
     m=mat('essai_humain',Base_Color=(.05,.052,.06),Roughness=.7)[0];pe=mat('essai_peau',Base_Color=(.42,.27,.20),Roughness=.5)[0];a=Corps(D+'perso/noe.npz',dict(corps=pe,top=m,bottom=m,shoes=m,hair=m,eyebrows=m));mv=BVH(D+'../cinema/marche.bvh');a.place(mv,T,pos,cap);return a
 def _vue(c,v,braise):   # place le Colosse et la caméra pour une vue
     camera((0,-9,1.1),(0,0,2.2),40);c._t0=2.
-    if v=='oeil':c.pose('dort').place((0,0,0));c.fissures(.55);c.oeil(1.25,.62);e=c.point('tete',OE);n=(c.point('tete',(OE[0]-.06,OE[1]-1,OE[2]-.03))-e);n.normalize();camera(e+n*.92+Vector((0,0,.02)),e+Vector((-.035,0,0)),62,e+n*.10,5.6);braise.hide_render=True
+    if v=='oeil':c.pose('dort').place((0,0,0));c.fissures(.55);c.oeil(1.3,.72);e,d,h=c.vue_oeil();g=aire(e+Vector((-1.3,-.5,1.3)),e,.5,.8,(.62,.78,1),26);g.name='essai_oeil';camera(e+d*1.05,e+h*.02,62,e+d*.10,5.6);braise.hide_render=True
     elif v=='debout':c.pose('debout').place((0,0,0),.10);c.oeil(1.3,.8);camera((1.55,-6.6,.55),(-.12,0,2.28),29,(0,-.6,2.5),8);_humain((1.75,-1.5,0),.5)
     elif v=='face':c.pose('debout').place();camera((0,-10.5,2.1),(0,0,2.25),42)
     elif v=='dos':c.pose('debout').place((0,0,0),math.pi-.5);camera((0,-10.5,2.1),(0,0,2.25),42)
     elif v=='profil':c.pose('debout').place((0,0,0),1.35);camera((0,-10.5,2.1),(0,0,2.25),42)
     elif v=='frappe':c.pose('frappe',.34).place((0,.3,0),.08);c.fissures(1.5);c.oeil(2.,1.);camera((.95,-5.0,.42),(-.30,-1.2,1.62),25,(-.5,-2.0,.9),5.6)
     elif v=='fendu':c.pose('bloque').place((0,0,0),0);c.fissures(1.25);c.oeil(1.5,1.);c.tranche(.35,.80);camera((.4,-7.4,.75),(0,0,2.15),31)
-    elif v.startswith('dos0'):   # comme le plan 20 : derrière l'épaule du combattant
+    elif v[:3]=='dos' and v[3:].isdigit():   # comme le plan 20 : derrière l'épaule du combattant
         t=int(v[3:])/10;c.pose('arme').place((.15,0,0),0);c.fissures(1.6);c.oeil(3,1);c.tranche(t/c.duree_tranche,.62);_humain((0,-3.6,0),math.pi);camera((-1.55,-7.6,.55),(.10,-1.4,2.35),25)
     elif v.startswith('vo'):   # caméra à centre + direction * 2,2 : vo0_dort, vo1_dort, vo1_debout...
         o,n=v[2:].split('_',1);c.pose(n).place((0,0,0),0);c.oeil(.2+1.3*float(o),float(o));c.fissures(.3);e,d,h=c.vue_oeil();camera(e+d*2.2,e,58,e,2.8);aire(e+Vector((-1.6,-.6,1.8)),e,.6,1.,(.62,.78,1),42);print('oeil',e,d)

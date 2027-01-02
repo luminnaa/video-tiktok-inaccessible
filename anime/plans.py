@@ -2,7 +2,7 @@
 #   python plans.py SORTIE 4,5 [--pct 60] [--ech 8] [--pas 1] [--images 130,140] [--n 3]
 # Écrit SORTIE/f/0000.png (numéro = image à 24 i/s) et SORTIE/m/0000.png (silhouette du Chevalier, pour l'aura). --n 3 : trois images réparties dans chaque plan (essais).
 from commun import *
-import json,argparse,decors as DE,gestes as GE
+import json,argparse,shutil,decors as DE,gestes as GE
 IPS=24;pi=math.pi;V3=Vector
 # ------------------------------------------------------------------ minutage
 M=json.load(open(os.environ.get('MINUTAGE',D+'son/minutage.json')));BO=json.load(open(D+'son/bouche.json')) if os.path.exists(D+'son/bouche.json') else None
@@ -124,11 +124,11 @@ def plan7(P):   # il se lève
     return f,None
 def plan8(P):   # la fuite ; Noé dernier
     import colosse as CO,humains as HU
-    d=salle(-30,20,porte=.22);o=CO.Colosse();v=HU.Victor();E=equipe();n=HU.Noe(True);aire((-5,-12,6),(0,-17,1.3),2,2,FROID,700);aire((3.5,-20,3),(0,-18,1.3),1.2,2,OR,200);d.embrume();A=[(v,'fuite_0',.35,-13.2,1.1),(E[0],'fuite_1',-1.25,-10.6,1.0),(E[1],'fuite_2',1.60,-10.0,1.0),(E[2],'fuite_3',-.45,-8.6,1.0),(n,'fuite_1',.85,-6.0,.9)]
+    d=salle(-30,20,porte=.22);o=CO.Colosse();v=HU.Victor();E=equipe();n=HU.Noe(True);aire((-5,-12,6),(0,-17,1.3),2,2,FROID,700);aire((3.5,-20,3),(0,-18,1.3),1.2,2,OR,200);d.regle_porte(.22,.38);d.embrume();A=[(v,'fuite_0',.45,-11.5,1.25),(E[0],'fuite_1',-1.05,-9.0,1.0),(E[1],'fuite_2',1.70,-8.2,1.0),(E[2],'fuite_3',-.55,-6.9,1.05),(n,'fuite_1',.75,-4.6,.95)]
     def f(t):
         T=P.deb+t
-        for a,nom,x,y,dt in A:joue(a,nom,dt+t,(x,y,0),0,T)
-        n.expression('peur');v.expression('peur',.8);v.bouche(P.voix('VICTOR',t));o.t=t;o.pose('marche',.2+t*.55);o.place((0,2.5-2.0*t,0),0);o.oeil(2.5,1);o.fissures(1.4);DE.cendres(T,500,(0,-16,2),(7,12,5),(.1,-1.2,-.3),.1);yv=v.point('head').y;cam((.55,yv-3.6-.7*min(1,t),.72),(.05,yv+6,1.85),30,v.point('head'),3.2,.04*math.sin(t*5),t,6)
+        for a,nom,x,y,dt in A:joue(a,nom,dt+t*1.22,(x,y,0),0,T)
+        n.expression('peur');v.expression('peur',.8);v.bouche(P.voix('VICTOR',t));o.t=t;o.pose('marche',.2+t*.62);o.place((-.2,1.6-4.6*t,0),0);o.oeil(2.5,1);o.fissures(1.4);DE.cendres(T,500,(0,-16,2),(7,12,5),(.1,-1.2,-.3),.1);yv=v.point('head').y;cam((.05,yv-2.35-.5*min(1,t),.62),(.12,yv+6,2.15),23,v.point('head'),3.2,.06+.05*math.sin(t*5),t,8)
     return f,None
 def plan9(P):   # Victor referme la porte
     import humains as HU
@@ -169,11 +169,12 @@ def plan13(P):   # il court vers le Colosse
         for l,(a,b,c) in zip(L,((-1.6,1.3,2.6),(1.7,1.9,1.1),(.2,-1.5,3.0))):l.location=(a,yy+b,c);vise(l,(0,yy,1.4))
         DE.cendres(T,420,(0,yy+1.2,1.6),(4,5,3.4),(.1,-2.2,-.1),.18);cam((.42-.25*q,yy+3.0-1.15*q,.98+.12*q),(h.x*.7,yy,mixe(1.25,h.z-.05,q)),30,h,2.8,.06*math.sin(t*7),t,7)
     return f,None
+B14={}
 def plan14(P):   # l'instant du choc (seules les premières images servent, puis noir)
     import humains as HU,colosse as CO
     d=salle(-20,30);n=HU.Noe(False);e=epee_rouillee();o=CO.Colosse();y=4.;aire((-4,y+5,7),(0,y+2,2.5),2,3,FROID,1500);aire((3,y-3,4),(0,y,1.6),1,1.6,FROID,160);aire((2.,y+3.5,.6),(0,y+1,2.),1.,1.,BR,240);d.embrume();P.limite=.45;o.t=0;K0=min([float(k) for k in np.linspace(.08,.42,18)],key=lambda k:abs(zp(k)-2.35)) if (zp:=lambda k:(o.pose('frappe',k),o.place((0,0,0),0),o.poing().z)[2]) else 0
     def f(t):
-        T=P.deb+t;n.expression('cri');joue(n,'charge',1.74+t*.10,(0,y-7.4,0),pi,T);enmain(e,n);h=n.point('spine01');o.t=t;o.pose('frappe',K0+t*.12);q=o.poing();o.place((h.x-q.x+.15,h.y-q.y+1.05,0),0);o.oeil(3,1);o.fissures(2.2);DE.cendres(T,500,(0,h.y,2),(6,6,5),(0,-.3,-.2),.3);cam((1.9,h.y-2.7,.50),(.1,h.y+.95,2.05),24,h,4,-.10,t,1)
+        T=P.deb+t;n.expression('cri');joue(n,'charge',1.74+t*.10,(0,y-7.4,0),pi,T);enmain(e,n);h=n.point('spine01');o.t=t;o.pose('frappe',K0);o.place((0,0,0),0);q=o.poing();B14.setdefault('b',(h.x-q.x+.15,h.y-q.y+1.05,0));o.pose('frappe',K0+t*.06);o.place(B14['b'],0);o.oeil(3,1);o.fissures(2.2);DE.cendres(T,500,(0,h.y,2),(6,6,5),(0,-.3,-.2),.3);cam((1.9,h.y-2.7,.50),(.1,h.y+.95,2.05),24,h,4,-.10,t,1)
     return f,None
 def _couche(P,n,t,pos=(0,0,0)):joue(n,'couche',.5+(P.deb+t)%5,pos,0,None)
 def _aldric(P,t):return P.voix('ALDRIC',t)   # la braise bat au rythme de la voix de l'armure
@@ -216,13 +217,13 @@ def plan18(P):   # l'armure se ferme, pièce par pièce
     return f,c
 def plan19(P):   # une seule main
     import chevalier as CH,colosse as CO
-    d=salle(-6,45);c=CH.Chevalier();o=CO.Colosse();tb=P.choc('blocage',0,.55);y=9.;G0=GE.accents('bloque')[0];chev(c,'bloque',G0,(0,y,0),pi);p=c.monde@V3(B(np.array(GE.PAUME))) if 0 else c.point('wrist.L',(0,.10,.03));o.t=0;o.pose('bloque');o.place((0,0,0),0);q=o.dessous();b=V3((p.x-q.x,p.y-q.y,p.z-q.z+.02));b.z=max(-.25,min(.25,b.z));aire((-4.5,y+4,6),(0,y+1,2),2,3,FROID,1500);aire((-2.6,y-2.6,2.2),(0,y,1.3),.7,2.,FROID,160);aire((2.6,y-2.4,2.9),(0,y+.3,1.6),.9,1.8,FROID,120);aire((.5,y+3.4,1.1),(0,y+.4,1.9),.8,1.4,BR,260);d.embrume()
+    d=salle(-6,45);c=CH.Chevalier();o=CO.Colosse();tb=P.choc('blocage',0,.55);y=9.;G0=GE.accents('bloque')[0];chev(c,'bloque',G0,(0,y,0),pi);p=c.monde@V3(B(np.array(GE.PAUME))) if 0 else c.point('wrist.L',(0,.10,.03));o.t=0;o.pose('bloque');o.place((0,0,0),0);q=o.dessous();b=V3((p.x-q.x,p.y-q.y,p.z-q.z+.02));b.z=max(-.40,min(.25,b.z-.15));aire((-4.5,y+4,6),(0,y+1,2),2,3,FROID,1500);aire((-2.6,y-2.6,2.2),(0,y,1.3),.7,2.,FROID,160);d.sans_vasque((-2.65,7.6,0),2.);aire((2.7,y+.2,2.9),(0,y+.1,1.5),.9,1.8,FROID,420);aire((.5,y+3.4,1.1),(0,y+.4,1.9),.8,1.4,BR,260);d.embrume()
     def f(t):
         T=P.deb+t;u=t-tb;o.t=t;o.vie=1.2
         if u<0:k=entre(-.42,0,u);o.pose('bloque',k,'arme')
         else:o.pose('bloque',1)
         o.place(b+V3((0,0,.02*math.sin(u*50)*math.exp(-u*6) if u>0 else 0)),0);o.oeil(3.,1);o.fissures(1.5);c.yeux(1.6+2.*sort(0,.15,u)*(u>0));c.fissures(1.+2.2*math.exp(-max(0,u)*3)*(u>=0));c.braises(7,.9);chev(c,'bloque',G0+(u*1.25 if u<0 else u*.9),(0,y,0),pi,T,1.4+6*math.exp(-max(0,u)*3)*(u>=0));DE.cratere((0,y,0),sort(0,.12,u) if u>0 else 0,.62,.9);DE.poussiere(tb,t,(0,y+.1,.05),.55);DE.cendres(T,600,(0,y,2.2),(7,7,5),(.3,-.4,-.2),.2);z=E_(0,P.duree,t)
-        cam((3.9-.35*z,y-1.35+.25*z,.62),(.05,y+.62,1.72),27,(0,y+.3,1.7),4,-.05+.03*z,t,2.)
+        cam((-3.05+.30*z,y-1.75+.20*z,.58),(.0,y+.50,1.66),25,(0,y+.3,1.7),4,.05-.03*z,t,2.)
     return f,c
 def plan20(P):   # un seul coup
     import chevalier as CH,colosse as CO
@@ -237,9 +238,16 @@ def regards(o,y):   # tourne la statue vers le héros et ajoute deux braises ron
     me=o.data;a=-pi/2 if o.location.x<0 else pi/2;s=1 if o.location.x<0 else -1
     if not hasattr(regards,'m') or regards.m[0]!=me.name:
         f=[p for p in me.polygons if p.material_index==1];C=np.array([list(p.center) for p in f]);n=12;t=np.linspace(0,2*pi,n,endpoint=False);V=[];F=[];regards.m=(me.name,[C[C[:,0]*q>0].mean(0) for q in(1,-1)],bpy.data.meshes.new('regard'));R=[[0,0,1]]+[[math.cos(u)*math.sin(v),math.sin(u)*math.sin(v),math.cos(v)] for v in(.8,1.57,2.34) for u in t[::2]]+[[0,0,-1]];k=6;F=[[0,1+i,1+(i+1)%k] for i in range(k)]+[[1+j*k+i,1+(j+1)*k+i,1+(j+1)*k+(i+1)%k,1+j*k+(i+1)%k] for j in range(2) for i in range(k)]+[[1+2*k+(i+1)%k,1+2*k+i,2+3*k-1] for i in range(k)];regards.m[2].from_pydata(R,[],F);m_,N_,K_,b_=mat('regard',Base_Color=(0,0,0),Roughness=1.);oi=N_.new('ShaderNodeObjectInfo');sp=N_.new('ShaderNodeSeparateColor');mu=N_.new('ShaderNodeMath');mu.operation='MULTIPLY';mu.inputs[1].default_value=9.;K_.new(oi.outputs['Color'],sp.inputs[0]);K_.new(sp.outputs[0],mu.inputs[0]);K_.new(mu.outputs[0],b_.inputs['Emission Strength']);b_.inputs['Emission Color'].default_value=(1.,.23,.028,1);regards.m[2].materials.append(m_)
-    o.rotation_euler[2]+=s*min(.95,math.atan2(abs(o.location.y-y),abs(o.location.x))*.75)*(1 if o.location.y<y else -1);bpy.context.view_layer.update();L=[]
+    o['r0']=o.rotation_euler[2];o.rotation_euler[2]+=s*min(.95,math.atan2(abs(o.location.y-y),abs(o.location.x))*.75)*(1 if o.location.y<y else -1);o['r1']=o.rotation_euler[2];bpy.context.view_layer.update();L=[]
     for c in regards.m[1]:q=bpy.data.objects.new('regard',regards.m[2]);bpy.context.scene.collection.objects.link(q);q.location=o.matrix_world@V3(c);e_=1+abs(o.location.y-y)/13;q.scale=(.034*e_,.034*e_,.022*e_);q.visible_shadow=False;L.append(q)
     return L
+def geants(y):   # les gardiens géants se tournent vers le héros dans le noir ; deux braises au fond de chaque capuche
+    R=[];L=[o for o in bpy.data.objects if o.name.startswith('gardien') and o.type=='MESH' and not o.hide_render and o.location.y<y-2 and max(v[2] for v in o.bound_box)>4.5];L.sort(key=lambda o:-o.location.y)
+    for o in L:
+        s_=1 if o.location.x<0 else -1;o['r0']=o.rotation_euler[2];o['r1']=o['r0']+s_*min(1.15,math.atan2(y-o.location.y,abs(o.location.x)));o.rotation_euler[2]=o['r1'];bpy.context.view_layer.update();e_=.042*(1+(y+5-o.location.y)/11)
+        for k in(-1,1):q=bpy.data.objects.new('regard',regards.m[2]);bpy.context.scene.collection.objects.link(q);q.location=o.matrix_world@V3((k*.12,-.27,4.32));q.scale=(e_,e_,e_*.62);q.visible_shadow=False;R.append(q)
+        o.rotation_euler[2]=o['r0']
+    return L,R
 def hash_(n):r=random.Random(n);return r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1)
 def _fin(P):
     import chevalier as CH
@@ -266,6 +274,7 @@ def plan22(P):   # la lumière s'éteint ; cent regards s'allument autour de lui
     import chevalier as CH
     d,c,y=_fin(P);t0=P.choc('yeux',0,.2);g=random.Random(3);S=sorted(d.sta,key=lambda o:abs(o.location.y-y));Q=[(o,t0+.18+1.05*(i/len(S))**1.3+g.uniform(0,.10),regards(o,y)) for i,o in enumerate(S)];N=nuit(d)
     for L_ in(aire((-2.6,y-2.0,3.0),(0,y,1.3),.7,2.2,FROID,420),aire((1.9,y+3.0,2.2),(0,y,1.3),.8,1.2,BR,55)):L_['heros']=1;H_=globals().setdefault('_H22',[]);H_.append((L_,L_.data.energy))
+    GO_,GE_=geants(y);tg=P.duree-.80
     def f(t):
         T=P.deb+t;n=1-.965*E_(t0-.16,t0+.16,t);c.yeux(1.4+1.2*E_(1.1,1.5,t));c.fissures(.9+.5*(1-n));c.braises(6,1.1);tourne=E_(1.0,1.6,t);chev(c,'apres_combat',3+t,(0,y,0),pi+.18-.30*tourne,T,1.1);N(n)
         for L_,e in H_22():L_.data.energy=e*(1-n)
@@ -273,6 +282,9 @@ def plan22(P):   # la lumière s'éteint ; cent regards s'allument autour de lui
             k=sort(a,a+.16,t);v=3.4*k*(1+1.2*math.exp(-max(0,t-a)*6))
             for q in(o,*h):CH.yeux_statue(q,v)
             for q in h:q.hide_render=k<=.01 or o.hide_render
+        for o in GO_:o.rotation_euler[2]=o['r1' if t>t0+.15 else 'r0']
+        for o,_,_ in Q:o.rotation_euler[2]=o['r1' if t>t0+.15 else 'r0']
+        for i,q in enumerate(GE_):k=sort(tg+.05*(i//4),tg+.05*(i//4)+.12,t);q.hide_render=k<=.01;CH.yeux_statue(q,4.2*k)
         DE.cendres(T,1100,(0,y-.5,2.4),(7,9,5),(.05,.05,-.24),.12,1.1);d.derive(T) if n>.9 else None;k=E_(0,P.duree,t);cam((.40-.40*k,y+2.55+2.3*k,1.05+.60*k),(0,y-3*k,1.45+.25*k),mixe(40,32,k),c.point('head'),mixe(2.8,6.,k),0,t,1.)
     return f,c
 def H_22():return globals().get('_H22',[])
@@ -302,9 +314,9 @@ def plan26(P):   # après le 17 : la main se referme sur la braise
     d=DE.vide();n=HU.Noe(False);tb=P.choc('braise',0,.7);d.froid.data.energy=26;LU=[(aire((-.9,1.4,1.9),(0,-.45,1.3),.25,.5,FROID,5.),5.),(aire((.9,-1.4,1.9),(0,-.45,1.3),.3,.3,FROID,1.6),1.6)]
     lev={'upperarm01.R':GE.rot((1,0,0),-.62),'lowerarm01.R':GE.rot((1,0,0),-1.05)}
     def f(t):
-        T=P.deb+t;u=t-tb;k=entre(-.42,0,u);m=GE.mains('ouverte','R',1.);g=GE.mains('poing','R',1.);mix={q:GE.melange(np.asarray(m.get(q,np.eye(3))),np.asarray(g[q]),k) for q in g};n.sac(False);n.place(GE.geste('debout_heros'),GE.T('debout_heros',2+t*.3),(0,0,0),0,plus=lev|mix,ancre=0,t=None);w=n.point('wrist.R');h=n.point('finger3-1.R');up=(h-w).normalized();pa=(n.point('finger2-1.R')-w).cross(n.point('finger5-1.R')-w).normalized();co=up.cross(pa).normalized();p=h+up*mixe(.055,.004,k)+pa*mixe(.060,.034,k);g=h+up*.012
+        T=P.deb+t;u=t-tb;k=entre(-.42,0,u);m=GE.mains('ouverte','R',1.);g=GE.mains('poing','R',1.);mix={q:GE.melange(np.asarray(m.get(q,np.eye(3))),np.asarray(g[q]),k) for q in g};n.sac(False);n.place(GE.geste('debout_heros'),GE.T('debout_heros',2+t*.3),(0,0,0),0,plus=lev|mix,ancre=0,t=None);w=n.point('wrist.R');h=n.point('finger3-1.R');up=(h-w).normalized();pa=(n.point('finger2-1.R')-w).cross(n.point('finger5-1.R')-w).normalized();co=up.cross(pa).normalized();p=h+up*mixe(.055,-.016,k)+pa*mixe(.060,.038,k);g=h+up*.012
         for q,(l,e) in zip((pa*-.35+co*.75+up*.45,pa*.45-co*.9+up*.1),LU):l.location=g+q;l.rotation_euler=(l.location-g).to_track_quat('Z','Y').to_euler();l.data.energy=e
-        DE.braise(p,(.34+.07*math.sin(t*15))*(1-.35*k)+(1.6*math.exp(-max(0,u)*4)+.45)*(u>=0),T,taille=.42);DE.cendres(T,300,h,(1.2,1.2,1.2),(.02,.0,.25+1.2*(u>=0)),.6,.4);z=E_(0,P.duree,t);camh(g+pa*(.66-.10*z)+co*(.30-.10*z)+up*.03,g+up*.03,up,60,h,2.6,t,.8+5*math.exp(-max(0,u)*6)*(u>=0))
+        DE.braise(p,(.15+.03*math.sin(t*15))*(1-.35*k)+(1.2*math.exp(-max(0,u)*4)+.20)*(u>=0),T,taille=.42);DE.cendres(T,300,h,(1.2,1.2,1.2),(.02,.0,.25+1.2*(u>=0)),.6,.4);z=E_(0,P.duree,t);camh(g+pa*(.66-.10*z)+co*(.30-.10*z)+up*.03,g+up*.03,up,60,h,2.6,t,.8+5*math.exp(-max(0,u)*6)*(u>=0))
     return f,None
 def plan27(P):   # après le 19 : il sort de la poussière
     import chevalier as CH
@@ -321,6 +333,12 @@ def plan28(P):   # après le 20 : il ne se retourne pas
 def pied(o):   # point le plus bas du pied qui avance (le plus proche de la caméra)
     L=[o.point(o.os[n],v) for n in o.geo if o.os[n].startswith(('pied','tibia','jambe')) for v in o.geo[n][0][::40]];y0=min(v.y for v in L);L=[v for v in L if v.y<y0+.9];return min(L,key=lambda v:v.z)
 # ------------------------------------------------------------------ calcul
+def regard_image(c):   # place des deux yeux du Chevalier dans l'image (pixels 1080x1920), pour la traînée
+    from bpy_extras.object_utils import world_to_camera_view as vue
+    o=c.pieces.get('heaume.yeux')
+    if o is None or o.hide_render:return None
+    V=np.array([v.co[:] for v in o.data.vertices]);sc=bpy.context.scene;q=[vue(sc,sc.camera,o.matrix_world@V3(V[V[:,0]*k>0].mean(0))) for k in(-1,1)];q.sort(key=lambda v:v.x)
+    return [[round(v.x*1080,1),round((1-v.y)*1920,1)] for v in q] if all(v.z>0 and -.1<v.x<1.1 and -.1<v.y<1.1 for v in q) else None
 def joue_plan(n,A):
     nouvelle();P=Plan(n);t0=time.time();f,c=globals()[f'plan{n}'](P);print(f'plan {n} construit en {time.time()-t0:.1f} s',flush=True);I=range(P.i0,P.i1)
     if P.limite:I=range(P.i0,min(P.i1,P.i0+math.ceil(P.limite*IPS)))
@@ -328,9 +346,17 @@ def joue_plan(n,A):
     for i in I:
         s=f'{A.sortie}/f/{i:04d}.png'
         if os.path.exists(s) and not A.refait:continue
-        f((i-P.i0)/IPS);bpy.context.view_layer.update();rendu(s+'.tmp.png',A.pct,A.ech,P.expo);os.replace(s+'.tmp.png',s)
-        if c is not None and not A.sans_masque:silhouette(c,f'{A.sortie}/m/{i:04d}.png')
+        f((i-P.i0)/IPS);bpy.context.view_layer.update();rendu(s+'.tmp.png',A.pct,A.ech,P.expo)
+        if c is not None and not A.sans_masque:
+            silhouette(c,f'{A.sortie}/m/{i:04d}.png');y=regard_image(c)
+            if y:json.dump(y,open(f'{A.sortie}/y/{i:04d}.json','w'))
+        os.replace(s+'.tmp.png',s)
+    if P.limite and I and not(A.images or A.n):   # la suite du plan est dessinée au montage : on prolonge la dernière image
+        for i in range(I[-1]+1,P.i1):
+            for d in 'fm':
+                a,b=f'{A.sortie}/{d}/{I[-1]:04d}.png',f'{A.sortie}/{d}/{i:04d}.png'
+                if os.path.exists(a) and not os.path.exists(b):shutil.copy(a,b)
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('sortie');p.add_argument('plans');p.add_argument('--pct',type=int,default=60);p.add_argument('--ech',type=int,default=8);p.add_argument('--pas',type=int,default=1);p.add_argument('--n',type=int,default=0);p.add_argument('--images',type=lambda s:[int(x) for x in s.split(',')]);p.add_argument('--refait',action='store_true');p.add_argument('--sans-masque',action='store_true');A=p.parse_args()
-    os.makedirs(A.sortie+'/f',exist_ok=True);os.makedirs(A.sortie+'/m',exist_ok=True)
+    os.makedirs(A.sortie+'/f',exist_ok=True);os.makedirs(A.sortie+'/m',exist_ok=True);os.makedirs(A.sortie+'/y',exist_ok=True)
     for n in map(int,A.plans.split(',')):joue_plan(n,A)

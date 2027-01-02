@@ -290,7 +290,7 @@ def aura(x,masque,t,force=1.,graine=0,vent=0.,chaleur=.85):
         n=pa[0][(iy+int(26*s))&511,(ix+int(17*s))&511]*.6+pa[1][(iy+int(40*s))&511,ix&511]*.4;b=b*np.clip((n-.38)*4.4,0,1.1)
         np.maximum(cen,b*(1-ag)**.75,out=cen);np.maximum(feu,b*max(0,1-j/(4+5.5*force))**1.35,out=feu)
     cen,feu=Cen,Feu;l2=lambda a:taille(gaussian_filter(a,1.35),W//2,H//2);c,f=l2(cen),l2(feu);gr=taille(bruit(1024,256,9,graine+6,4,True),1024,1024)[np.ix_((np.arange(H//2)+int(210*t))&1023,np.arange(W//2))]-.5
-    al=lisse(.10,.46,c+gr*.20*(c>.03))*min(.94,.62+.3*force);h_=np.clip(f*(.86+gr*.9)*chaleur*1.05,0,1.15)
+    al=(lisse(.08,.44,c+gr*.24*(c>.03))*.45+lisse(.25,.95,c+gr*.30*(c>.03))*.55)*min(.90,.60+.3*force)*(.80+.55*gr);h_=np.clip(f*(.86+gr*.9)*chaleur*1.05,0,1.15)
     fe=_rampe(h_,[(0,(0,0,0)),(.24,(.05,.008,.003)),(.42,(.46,.085,.013)),(.62,(1,.36,.075)),(.82,(1,.70,.31)),(1.05,(1,.93,.74))])*min(1.15,.6+.45*force)
     ci=c+gr*.20;pr=lisse(.0,.22,taille(flou(feu,16),W//2,H//2));bd=(np.exp(-((ci-.26)/.040)**2)+.55*np.exp(-((ci-.52)/.030)**2))*pr*(.35+.65*lisse(-.12,.16,gr));fe=np.maximum(fe,bd[...,None]*np.array([.98,.30,.05],F4))   # les volutes de cendre brûlent encore sur leurs bords
     al,fe=taille(al,W,H),taille(fe,W,H);M=np.clip(taille(masque.astype(F4),W,H),0,1)[...,None];q=taille(feu*(1-m*.6),W//4,H//4);lu=taille(flou(q,7)*.5+flou(q,30)*1.0,W,H,Image.BILINEAR)[...,None]
@@ -529,3 +529,10 @@ def decoupe(texte,a,b):
 def prechauffe():
     """Calcule une fois tout ce qui ne change pas (bruits, grain, titre…) : à appeler avant de lancer plusieurs processus."""
     x=np.full((H,W,3),.2,F4);m=np.zeros((H//4,W//4),F4);m[120:460,90:180]=1;aura(x,m,1.);etalonne(cendres2d(x,1.),0);carton_titre(.5);compteur(x,6,1.)
+def yeux2d(c,f):
+    """À appeler depuis le rendu 3D, juste après silhouette(c,…) : écrit la place des deux yeux du Chevalier à l'écran (pixels 1080x1920) dans f = SORTIE/y/0000.json, pour yeux_trainee."""
+    import bpy,json
+    from bpy_extras.object_utils import world_to_camera_view as vue
+    o=c.objets()['heaume.yeux'];s=bpy.context.scene;L=[(v.co.x>0,vue(s,s.camera,o.matrix_world@v.co)) for v in o.data.vertices];o_=[]
+    for g in (False,True):P=[p for q,p in L if q==g];o_.append([round(W*sum(p.x for p in P)/len(P),1),round(H-H*sum(p.y for p in P)/len(P),1)])
+    os.makedirs(os.path.dirname(f) or '.',exist_ok=True);json.dump(o_,open(f,'w'))

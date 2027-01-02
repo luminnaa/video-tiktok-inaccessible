@@ -1,8 +1,8 @@
 {
- "version": "plans définitifs, quelques voix encore estimées",
+ "version": "finale",
  "ips": 24,
- "duree": 56.875,
- "images": 1365,
+ "duree": 56.8333,
+ "images": 1364,
  "plans": [
   {
    "plan": 1,
@@ -140,65 +140,65 @@
   {
    "plan": 17,
    "debut": 38.75,
-   "fin": 41.5417,
+   "fin": 41.5,
    "image_debut": 930,
-   "image_fin": 997
+   "image_fin": 996
   },
   {
    "plan": 26,
-   "debut": 41.5417,
-   "fin": 42.9583,
-   "image_debut": 997,
-   "image_fin": 1031
+   "debut": 41.5,
+   "fin": 42.9167,
+   "image_debut": 996,
+   "image_fin": 1030
   },
   {
    "plan": 18,
-   "debut": 42.9583,
-   "fin": 44.9583,
-   "image_debut": 1031,
-   "image_fin": 1079
+   "debut": 42.9167,
+   "fin": 44.9167,
+   "image_debut": 1030,
+   "image_fin": 1078
   },
   {
    "plan": 19,
-   "debut": 44.9583,
-   "fin": 46.4583,
-   "image_debut": 1079,
-   "image_fin": 1115
+   "debut": 44.9167,
+   "fin": 46.4167,
+   "image_debut": 1078,
+   "image_fin": 1114
   },
   {
    "plan": 27,
-   "debut": 46.4583,
-   "fin": 48.4583,
-   "image_debut": 1115,
-   "image_fin": 1163
+   "debut": 46.4167,
+   "fin": 48.4167,
+   "image_debut": 1114,
+   "image_fin": 1162
   },
   {
    "plan": 20,
-   "debut": 48.4583,
-   "fin": 50.4583,
-   "image_debut": 1163,
-   "image_fin": 1211
+   "debut": 48.4167,
+   "fin": 50.4167,
+   "image_debut": 1162,
+   "image_fin": 1210
   },
   {
    "plan": 28,
-   "debut": 50.4583,
-   "fin": 51.875,
-   "image_debut": 1211,
-   "image_fin": 1245
+   "debut": 50.4167,
+   "fin": 51.8333,
+   "image_debut": 1210,
+   "image_fin": 1244
   },
   {
    "plan": 21,
-   "debut": 51.875,
-   "fin": 53.875,
-   "image_debut": 1245,
-   "image_fin": 1293
+   "debut": 51.8333,
+   "fin": 53.8333,
+   "image_debut": 1244,
+   "image_fin": 1292
   },
   {
    "plan": 22,
-   "debut": 53.875,
-   "fin": 56.875,
-   "image_debut": 1293,
-   "image_fin": 1365
+   "debut": 53.8333,
+   "fin": 56.8333,
+   "image_debut": 1292,
+   "image_fin": 1364
   }
  ],
  "repliques": [
@@ -226,17 +226,56 @@
    "perso": "NOE",
    "texte": "Ça, c'est la première.",
    "debut": 2.65,
-   "fin": 3.95,
+   "fin": 4.03,
    "plan": 2,
-   "id": "2a"
+   "id": "2a",
+   "groupes": [
+    [
+     "Ça, c'est",
+     2.65,
+     3.228
+    ],
+    [
+     "la première.",
+     3.228,
+     3.98
+    ]
+   ]
   },
   {
    "perso": "NOE",
    "texte": "Les autres combattent. Moi… je porte les sacs.",
    "debut": 5.417,
-   "fin": 8.517,
+   "fin": 8.082,
    "plan": 4,
-   "id": "4a"
+   "id": "4a",
+   "groupes": [
+    [
+     "Les autres",
+     5.417,
+     5.838
+    ],
+    [
+     "combattent.",
+     5.838,
+     6.297
+    ],
+    [
+     "Moi…",
+     6.507,
+     6.787
+    ],
+    [
+     "je porte",
+     7.137,
+     7.561
+    ],
+    [
+     "les sacs.",
+     7.561,
+     8.032
+    ]
+   ]
   },
   {
    "perso": "VICTOR",
@@ -294,7 +333,7 @@
    "perso": "NOE",
    "texte": "… Tant pis.",
    "debut": 24.387,
-   "fin": 25.137,
+   "fin": 24.842,
    "plan": 12,
    "id": "12a"
   },
@@ -318,7 +357,7 @@
    "perso": "NOE",
    "texte": "… Merci.",
    "debut": 32.4,
-   "fin": 33.05,
+   "fin": 32.86,
    "plan": 15,
    "id": "15b"
   },
@@ -351,9 +390,21 @@
    "perso": "NOE",
    "texte": "J'avais plus rien à perdre.",
    "debut": 36.1,
-   "fin": 37.5,
+   "fin": 37.29,
    "plan": 16,
-   "id": "16b"
+   "id": "16b",
+   "groupes": [
+    [
+     "J'avais plus rien",
+     36.1,
+     36.833
+    ],
+    [
+     "à perdre.",
+     36.833,
+     37.24
+    ]
+   ]
   },
   {
    "perso": "ALDRIC",
@@ -366,49 +417,49 @@
   {
    "perso": "NOE",
    "texte": "Y a deux fois oui.",
-   "debut": 39.47,
-   "fin": 40.52,
+   "debut": 39.45,
+   "fin": 40.335,
    "plan": 17,
    "id": "17a"
   },
   {
    "perso": "ALDRIC",
    "texte": "Je sais.",
-   "debut": 40.64,
-   "fin": 41.34,
+   "debut": 40.59,
+   "fin": 41.29,
    "plan": 17,
    "id": "17b"
   },
   {
    "perso": "NOE",
    "texte": "… J'ai gagné ?",
-   "debut": 52.725,
-   "fin": 53.625,
+   "debut": 52.683,
+   "fin": 53.343,
    "plan": 21,
    "id": "21a"
   },
   {
    "perso": "ALDRIC",
    "texte": "Petit… C'était le plus faible.",
-   "debut": 54.295,
-   "fin": 56.4,
+   "debut": 54.253,
+   "fin": 56.358,
    "plan": 22,
    "id": "22a",
    "groupes": [
     [
      "Petit…",
-     54.295,
-     55.035
+     54.253,
+     54.993
     ],
     [
      "C'était",
-     55.335,
-     55.673
+     55.293,
+     55.632
     ],
     [
      "le plus faible.",
-     55.673,
-     56.35
+     55.632,
+     56.308
     ]
    ]
   }
@@ -513,92 +564,92 @@
   {
    "nom": "braise",
    "plan": 26,
-   "t": 42.25,
-   "image": 1014
+   "t": 42.2083,
+   "image": 1013
   },
   {
    "nom": "armure",
    "plan": 18,
-   "t": 43.0417,
-   "image": 1033
+   "t": 43.0,
+   "image": 1032
   },
   {
    "nom": "armure",
    "plan": 18,
-   "t": 43.4583,
-   "image": 1043
+   "t": 43.4167,
+   "image": 1042
   },
   {
    "nom": "armure",
    "plan": 18,
-   "t": 43.875,
-   "image": 1053
+   "t": 43.8333,
+   "image": 1052
   },
   {
    "nom": "armure",
    "plan": 18,
-   "t": 44.25,
-   "image": 1062
+   "t": 44.2083,
+   "image": 1061
   },
   {
    "nom": "yeux",
    "plan": 18,
-   "t": 44.6667,
-   "image": 1072
+   "t": 44.625,
+   "image": 1071
   },
   {
    "nom": "blocage",
    "plan": 19,
-   "t": 45.5,
-   "image": 1092
+   "t": 45.4583,
+   "image": 1091
   },
   {
    "nom": "pas",
    "plan": 27,
-   "t": 46.9167,
-   "image": 1126
+   "t": 46.875,
+   "image": 1125
   },
   {
    "nom": "pas",
    "plan": 27,
-   "t": 47.7083,
-   "image": 1145
+   "t": 47.6667,
+   "image": 1144
   },
   {
    "nom": "lame",
    "plan": 20,
-   "t": 48.75,
-   "image": 1170
+   "t": 48.7083,
+   "image": 1169
   },
   {
    "nom": "fente",
    "plan": 20,
-   "t": 49.3333,
-   "image": 1184
+   "t": 49.2917,
+   "image": 1183
   },
   {
    "nom": "effondrement",
    "plan": 20,
-   "t": 49.4583,
-   "image": 1187
+   "t": 49.4167,
+   "image": 1186
   },
   {
    "nom": "effondrement",
    "plan": 28,
-   "t": 50.9167,
-   "image": 1222
+   "t": 50.875,
+   "image": 1221
   },
   {
    "nom": "yeux",
    "plan": 22,
-   "t": 54.0833,
-   "image": 1298
+   "t": 54.0417,
+   "image": 1297
   },
   {
    "nom": "coupe_noir",
    "plan": 22,
-   "t": 56.8333,
-   "image": 1364
+   "t": 56.7917,
+   "image": 1363
   }
  ]
 }

@@ -35,13 +35,13 @@ EFFETS={
  24:[('cendres',dict(n=22,force=.8,braises=.25)),('zoom',dict(choc='pas',de=0,a=.25,k=(.45,0),centre=(540,1150)))],
  25:[('zoom',dict(centre=(540,780),k=(.05,.55))),('lignes',dict(sens=None,centre=(540,780),k=(.25,1.)))],
  26:[('cendres',dict(n=14,force=.7,braises=.8)),('lueur',dict(choc='braise',de=0,a=.6,k=(.62,0),chute=2.2)),('aberration',dict(choc='braise',de=0,a=.3,k=(.9,0)))],
- 27:[('aura',dict(force=.85,chaleur=.68)),('yeux',dict(k=.85,flux=(-6,-5))),('cendres',dict(n=40,braises=.45))],
+ 27:[('aura',dict(force=.85,chaleur=.68)),('yeux',dict(k=1.,flux=(-14,-7))),('cendres',dict(n=40,braises=.45))],
  28:[('aura',dict(force=.75,chaleur=.68)),('cendres',dict(n=54,braises=.4))],
  22:[('statues',dict(choc='yeux',de=0,k=(.4,1.))),('cendres',dict(n=36,braises=.4)),('aura',dict(force=.8,chaleur=.7))],
 }
 CHOCS={'cuivres':.30,'titre':.55,'oeil':.22,'rugissement':.75,'porte':1.1,'poing':.40,'impact':1.3,'armure':.38,'blocage':1.35,'effondrement':.7,'pas':{24:.9,27:.25,0:.5},'passage':.25,'braise':.2}   # force de la secousse à chaque choc ; {plan:force, 0:pour les autres plans} si elle change selon le plan
 # Lumière de chaque plan : nuit_ (0 à 1) creuse les noirs et refroidit la pierre sans toucher la braise, brume enlève le voile gris, expo règle la lumière générale.
-TON={2:dict(nuit_=.60),4:dict(nuit_=.35,brume=.3),5:dict(nuit_=.45),6:dict(nuit_=.2),7:dict(nuit_=.60),8:dict(nuit_=.60,expo=.86),9:dict(nuit_=.45),10:dict(nuit_=.45),11:dict(nuit_=.40),12:dict(nuit_=.40),13:dict(nuit_=.55),14:dict(nuit_=.60),17:dict(nuit_=.3,expo=.55),19:dict(nuit_=.55),20:dict(nuit_=.60),21:dict(nuit_=.50),22:dict(nuit_=.42),23:dict(nuit_=.30,brume=.3),24:dict(nuit_=.60),25:dict(nuit_=.60),27:dict(nuit_=.50),28:dict(nuit_=.55)}
+TON={2:dict(nuit_=.60),4:dict(nuit_=.35,brume=.3),5:dict(nuit_=.45),6:dict(nuit_=.2),7:dict(nuit_=.60),8:dict(nuit_=.60,expo=.86),9:dict(nuit_=.45),10:dict(nuit_=.45),11:dict(nuit_=.40),12:dict(nuit_=.40),13:dict(nuit_=.55),14:dict(nuit_=.60),17:dict(nuit_=.3,expo=.55),19:dict(nuit_=.55),20:dict(nuit_=.60),21:dict(nuit_=.50),22:dict(nuit_=.15,brume=.3),23:dict(nuit_=.30,brume=.3),24:dict(nuit_=.60),25:dict(nuit_=.60),27:dict(nuit_=.50),28:dict(nuit_=.55)}
 SANS_IMAGE={3}        # plans entièrement dessinés ici : pas d'image 3D nécessaire
 SOMBRE={1,3,9,14,15,16,17,18,22,26}   # plans où une image presque noire est normale
 # ------------------------------------------------------------------ minutage

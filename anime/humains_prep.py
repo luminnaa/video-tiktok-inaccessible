@@ -86,7 +86,7 @@ def peau(s,c):   # peint la peau : c = réglages
     # relief (R), rugosité (G), suie (B)
     T=np.exp(-(P[...,0]/.022)**2)*(E[...,1]>-.05)*(P[...,2]>e[2]-.05)*tete+np.exp(-((np.abs(P[...,0])-.036)/.014)**2-((E[...,1]+.024)/.010)**2)*(P[...,2]>e[2]-.04)*tete
     H=np.clip(.5+fin*5+det*2.2,0,1);RU=np.clip(.56-.14*np.clip(T,0,1)-.16*lv+.05*br*tete,0,1)
-    b1=bruit(P,22,11,4);b2=bruit(P*[1,.35,1],70,12,3);su=np.clip(.45+.42*b1+.22*b2,0,1)*np.clip(1.15-.9*np.exp(-((np.abs(P[...,0])-.031)/.016)**2-(E[...,1]/.009)**2)*(P[...,2]>e[2]-.05),0,1);gs=lambda x,y,sx,sy:np.exp(-((np.abs(P[...,0])-x)/sx)**2-((E[...,1]-y)/sy)**2)*(P[...,2]>e[2]-.07);lieu=np.clip(1.05*gs(.046,-.040,.020,.018)+.85*gs(.018,.048,.030,.016)+.9*gs(0,-.022,.008,.020)+.55*gs(.012,-.100,.022,.010)+.45*gs(.060,.030,.014,.022),0,1);su=np.clip(su*.55+lieu*(.28+.55*su),0,1);su=np.where(ok,su,.3)
+    b1=bruit(P,22,11,4);b2=bruit(P,62,12,4);su=np.clip(.45+.42*b1+.22*b2,0,1)*np.clip(1.15-.9*np.exp(-((np.abs(P[...,0])-.031)/.016)**2-(E[...,1]/.009)**2)*(P[...,2]>e[2]-.05),0,1);gs=lambda x,y,sx,sy:np.exp(-((np.abs(P[...,0])-x)/sx)**2-((E[...,1]-y)/sy)**2)*(P[...,2]>e[2]-.07);lieu=np.clip(1.05*gs(.046,-.040,.020,.018)+.85*gs(.018,.048,.030,.016)+.9*gs(0,-.022,.008,.020)+.55*gs(.012,-.100,.022,.010)+.45*gs(.060,.030,.014,.022),0,1);su=np.clip(.10+.25*su+lieu*(.20+.45*su),0,1);su=np.where(ok,su,.3)
     Image.fromarray((np.stack([H,RU,su],-1)*255).astype('u1')).resize((1024,1024) if 0 else (2048,2048)).save(D+f"tex/{s.nom}-peau-r.jpg",quality=90,subsampling=0)
 mixe=lambda a,b,k:a+(b-a)*k
 def barbe(s,P):
@@ -223,18 +223,29 @@ def simule(s,nom,V,F,Wv,obst=(),serre=None,fixe=None,images=45,agrandi=.06,resse
     e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data;Y=np.zeros(len(V)*3,'f4');e.vertices.foreach_get('co',Y);Y=Y.reshape(-1,3);Y=np.stack([Y[:,0],Y[:,2],-Y[:,1]],1).astype(float);print('tissu',nom,len(V),round(time.time()-t,1),'s',round(float(np.abs(Y-X).max()),3),flush=True);return fini(lbs(Y,Wv,po,True),Y)
 def allege(s,V,F,w):
     ar=[names.index(q) for q in names if any(x in q for x in('upperarm','lowerarm','wrist','finger','metacarpal'))];ep=[names.index(q) for q in names if 'shoulder01' in q or 'clavicle' in q];A,B_=s.h['upperarm01.L'],s.h['lowerarm01.L'];d=B_-A;M=np.c_[np.abs(V[:,0]),V[:,1:]];u=((M-A)@d)/(d@d);q=np.linalg.norm(M-A-np.clip(u,0,3)[:,None]*d,axis=1)
-    sous=np.clip((A[1]-.045-V[:,1])/.07,0,1);torse=np.clip((q-.058)/.045,0,1)*sous*(u<1.0);w=w.copy();n0=w.copy();ec=(w[:,ar]*torse[:,None]).sum(1);w[:,ar]*=(1-torse)[:,None];ec+=(w[:,ep]*(.75*torse)[:,None]).sum(1);w[:,ep]*=(1-.75*torse)[:,None];bu=np.zeros(len(names));bu[names.index('spine02')]=.6;bu[names.index('spine01')]=.4;w+=ec[:,None]*bu
-    z=np.clip(torse*3,0,1)+np.clip(1-np.abs(q-.075)/.05,0,1)*sous;z=np.clip(z,0,1)[:,None]*(u<1.2)[:,None];w=w*(1-z)+lissage(w,F,10,.6)*z;return w/w.sum(1,keepdims=True)
+    sous=np.clip((A[1]-.045-V[:,1])/.07,0,1);pres=np.clip((A[0]+.065-np.abs(V[:,0]))/.05,0,1);torse=np.clip((q-.058)/.045,0,1)*sous*pres;w=w.copy();n0=w.copy();ec=(w[:,ar]*torse[:,None]).sum(1);w[:,ar]*=(1-torse)[:,None];ec+=(w[:,ep]*(.75*torse)[:,None]).sum(1);w[:,ep]*=(1-.75*torse)[:,None];bu=np.zeros(len(names));bu[names.index('spine02')]=.6;bu[names.index('spine01')]=.4;w+=ec[:,None]*bu
+    z=np.clip(torse*3,0,1)+np.clip(1-np.abs(q-.075)/.05,0,1)*sous*pres;z=np.clip(z,0,1)[:,None];w=w*(1-z)+lissage(w,F,10,.6)*z;return w/w.sum(1,keepdims=True)
+def defroisse(V,F,tours=8,seuil=.62):   # efface les petits plis retournés ou chiffonnés laissés par la simulation
+    V=V.copy()
+    for _ in range(tours):
+        L=lissage(V,F,8,.5);m=((normales(V,F)*normales(L,F)).sum(1)<seuil).astype(float)
+        if m.sum()<1:break
+        m=np.clip(lissage(m[:,None],F,4,.6)*3,0,1);V=V*(1-m)+L*m
+    return V
 def cache(s,nom):
     d=np.load(CACHE+s.nom+'-'+nom+'.npz');V,F,W_,X,R0=d['V'].astype(float),d['F'],d['W'].astype(float),d['X'].astype(float),d['R0'].astype(float)
-    if nom in('haut','manteau'):W_=allege(s,R0,F,W_);V=lbs(X,W_,pose(s),True)
+    if nom in('haut','manteau'):W_=allege(s,R0,F,W_)
+    if nom in('haut','manteau'):   # le pli du coude est lissé : il casserait bras tendu
+        A,B_=s.h['upperarm01.L'],s.h['lowerarm01.L'];d_=B_-A;u=((np.c_[np.abs(R0[:,0]),R0[:,1:]]-A)@d_)/(d_@d_);m=(np.exp(-((u-1.02)/.20)**2)*(np.abs(R0[:,0])>B_[0]-.12)).clip(0,1)[:,None];m=np.clip(m*1.5,0,1)
+        for _ in range(4):X=X*(1-m)+lissage(X,F,8,.5)*m
+    X=defroisse(X,F);V=lbs(X,W_,pose(s),True)
     return V,F,W_,X,R0
 def s_haut(s):   # sweat large
     V,F,w=brut(s,'top/toigo_fisherman_sweater');V,F,w=divise(V,F,w,1);n=normales(V,F);b=w[:,[names.index(x) for x in names if 'arm' in x or 'wrist' in x]].sum(1);bas=V[:,1].min();po=s.h['wrist.L'];sens=un(s.h['wrist.L']-s.h['lowerarm01.L']);al=(np.c_[np.abs(V[:,0]),V[:,1:]]-po)@sens;poignet=np.clip((al+.055)/.012,0,1)*(b>.5);ourlet=np.clip((bas+.055-V[:,1])/.012,0,1)*(b<.5);serre=np.maximum(poignet,ourlet)
     Fb=np.array([[a for a,_ in c] for c in s.FB]);N=normales(s.P,Fb);_,i=cKDTree(s.P[s.corps]).query(V,4);i=s.corps[i];h=((V[:,None]-s.P[i])*N[i]).sum(2).mean(1);A,B_=s.h['upperarm01.L'],s.h['lowerarm01.L'];d=B_-A;u=((np.c_[np.abs(V[:,0]),V[:,1:]]-A)@d)/(d@d);br=b>.5;L_=lambda x,a_,b_:np.clip((x-a_)/(b_-a_),0,1)
-    aise=np.where(br,np.interp(u,[.1,.5,1.,1.5],[.006,.008,.011,.012]),np.interp(V[:,1],[bas+.05,bas+.16,1.30,1.42],[.014,.014,.009,.005]));V=V+n*(lissage((aise-h)[:,None],F,6,.5)[:,0]*(1-serre))[:,None]
-    mou=np.where(br,np.clip(1-np.abs(u-1.05)/.45,0,1),L_(1.20,V[:,1],V[:,1]+.0001)*0+np.clip((1.24-V[:,1])/.10,0,1));serre=np.maximum(serre,.38*(1-mou)*(1-serre));col=V[:,1]>V[np.abs(V[:,0])<.03][:,1].max()-.004;e=np.unique(np.sort(aretes(F),1),axis=0,return_counts=True);bord=np.zeros(len(V),bool);bord[e[0][e[1]==1].ravel()]=True;fixe=(bord&(V[:,1]>1.48)).astype(float)
-    return simule(s,'haut',V,F,w,serre=serre,fixe=fixe,images=42,agrandi=.075,resserre=.10,raffine=1)
+    aise=np.where(br,np.interp(u,[.1,.5,1.,1.5],[.010,.013,.018,.017]),np.interp(V[:,1],[bas+.05,bas+.14,1.22,1.32,1.42],[.026,.030,.024,.016,.007]));V=V+n*(lissage((aise-h)[:,None],F,6,.5)[:,0]*(1-serre))[:,None]
+    mou=np.where(br,np.clip(1-np.abs(u-1.05)/.45,0,1),L_(1.20,V[:,1],V[:,1]+.0001)*0+np.clip((1.34-V[:,1])/.14,0,1));serre=np.maximum(serre,.36*(1-mou)*(1-serre));col=V[:,1]>V[np.abs(V[:,0])<.03][:,1].max()-.004;e=np.unique(np.sort(aretes(F),1),axis=0,return_counts=True);bord=np.zeros(len(V),bool);bord[e[0][e[1]==1].ravel()]=True;fixe=(bord&(V[:,1]>1.48)).astype(float)
+    return simule(s,'haut',V,F,w,serre=serre,fixe=fixe,images=42,agrandi=.085,resserre=.10,raffine=1)
 def s_bas(s):   # pantalon de travail ample
     fin_='veilleur' in s.nom;V,F,w=brut(s,'bottom/'+('pants_viking' if fin_ else 'cortu_cargo_pants'));V,F,w=divise(V,F,w,2 if fin_ else 3);n=normales(V,F);haut=V[:,1].max();c=np.clip((V[:,1]-haut+.05)/.02,0,1);V=V+n*((.003 if fin_ else .009)*(1-c))[:,None]
     if not fin_:   # jambes resserrées vers la cheville
@@ -265,7 +276,7 @@ def s_capuche(s,prof=.115):
     for _ in range(3):_,i=kd.query(Q.reshape(-1,3));i=i.reshape(nt,np_);h=((Q-X[i])*nh[i]).sum(-1);Q=Q+np.maximum(0,gap-h)[...,None]*nh[i]*.9*np.clip((xi[None,:,None]-.05)/.2,0,1)
     V2=Q.reshape(-1,3);F2=np.array([[a*np_+j,((a+1)%nt)*np_+j,((a+1)%nt)*np_+j+1,a*np_+j+1] for a in range(nt) for j in range(np_-1)]);wh=np.zeros((len(V2),len(names)))
     _,i=cKDTree(X).query(V2,12);wm=w[i].mean(1);bras=[names.index(x) for x in names if 'arm' in x or 'wrist' in x or 'shoulder' in x or 'finger' in x];wm[:,bras]*=.25;wm/=wm.sum(1,keepdims=True);wm=lissage(wm,F2,20,.6);fx=np.repeat((xi<.06).astype(float)[None],nt,0).ravel();V0=lbs(V2,wm,po,True)
-    return simule(s,'capuche',V0,F2,wm,obst=[(X,F)],fixe=fx,images=26,agrandi=.05,pli=1.2,masse=.35,epais=.004,tension=14)
+    return simule(s,'capuche',V0,F2,wm,obst=[(X,F)],fixe=fx,images=20,agrandi=.0,pli=5.,masse=.4,epais=.004,tension=14)
 # --- accessoires : petites fonctions de modelage (dans la pose bras baissés)
 class Tas:   # plusieurs morceaux dans une maille ; U = (ton au hasard, usure)
     def __init__(t):t.V=[];t.F=[];t.U=[];t.W=[];t.n=0
@@ -376,14 +387,20 @@ def par_dessus(s,V,F,item,jeu=.0045,haut=.075):   # repousse l'ourlet hors de la
         i=np.where(zone)[0];d,k=kd.query(V[i],6);w=1/np.maximum(d,1e-4)**2;w/=w.sum(1,keepdims=True);n=un((N[k]*w[...,None]).sum(1));q=(A[k]*w[...,None]).sum(1);h=((V[i]-q)*n).sum(1);pr=(d[:,0]<.05);m=np.clip(jeu-h,0,.03)*pr;V[i]+=n*m[:,None]*.8;L=lissage(V,F,1,.5);V[i]=V[i]*.6+L[i]*.4
     return V
 def assemble_noe(s):
-    po=pose(s);V,F,w,X,R0=cache(s,'haut');n=normales(V,F);bas=R0[:,1].min();W0=w
+    po=pose(s);V,F,w,X,R0=cache(s,'haut');bas=R0[:,1].min();W0=w;tr_=np.abs(R0[:,0])<.26
+    _,Fb,_,Xb,_=cache(s,'bas');kb=cKDTree(Xb);nb_=normales(Xb,Fb);mb=(np.clip((bas+.082-R0[:,1])/.030,0,1)*tr_)[:,None];mb=mb*mb*(3-2*mb);Xr=lbs(R0,w,po);X=X*(1-mb)+Xr*mb
+    for _ in range(4):   # bord-côte de la taille : propre, posé sur le pantalon
+        d_,i=kb.query(X,6);h=((X[:,None]-Xb[i])*nb_[i]).sum(2).min(1);dr=un(nb_[i].mean(1)*[1,.15,1]);X=X+dr*(np.clip(np.where(R0[:,1]<bas+.014,.0025,.006)-h,0,.03)*(d_[:,0]<.06)*np.clip(mb[:,0]*1.6,0,1))[:,None];X=X*(1-mb*.5)+lissage(X,F,2,.5)*mb*.5
+    me_=(np.clip((.085-np.abs(R0[:,0]))/.05,0,1)*np.clip((R0[:,1]-1.16)/.06,0,1)*np.clip((1.47-R0[:,1])/.03,0,1)*(R0[:,2]>.02))[:,None]
+    for _ in range(6):X=X*(1-me_)+lissage(X,F,10,.5)*me_   # milieu de la poitrine sans pincement
+    V=lbs(X,w,po,True);sew=un(s.h['wrist.L']-s.h['lowerarm01.L']);alw=(np.c_[np.abs(R0[:,0]),R0[:,1:]]-s.h['wrist.L'])@sew;mo=np.maximum(np.clip((bas+.040-R0[:,1])/.02,0,1)*(np.abs(R0[:,0])<.26),np.clip((alw+.035)/.02,0,1)*(np.abs(R0[:,0])>.3))[:,None];V=V*(1-mo)+lissage(V,F,10,.5)*mo;n=normales(V,F)   # ourlets réguliers
     sb_=lambda x,a,b:np.clip((x-a)/(b-a),0,1);mp=sb_(.175-np.abs(R0[:,0]),0,.03)*sb_(R0[:,1],bas+.045,bas+.07)*sb_(bas+.29-R0[:,1],0,.04)*(R0[:,2]>.0);Vl=lissage(V,F,14,.6);V=V+((Vl-normales(Vl,F)*.005)-V)*mp[:,None];n=normales(Vl,F)   # sous la poche, le tissu est plus lisse
     # bords-côtes : abscisse le long de l'anneau
     b=w[:,[names.index(x) for x in names if 'arm' in x or 'wrist' in x]].sum(1)>.5;se=un(s.h['wrist.L']-s.h['lowerarm01.L']);Ra=np.c_[np.abs(R0[:,0]),R0[:,1:]]-s.h['wrist.L'];al=Ra@se;e1=un(np.cross(se,[0,1,.2]));e2=np.cross(se,e1);ser=np.where(b,np.clip((al+.055)/.008,0,1),np.clip((bas+.058-R0[:,1])/.008,0,1));arc=np.where(b,np.arctan2(Ra@e1,Ra@e2)*.033,np.arctan2(R0[:,0],R0[:,2])*.165);U=np.stack([arc,ser],1)
     V2,F2,w2,bi=levre(V,F,w);U2=prolonge(U,bi);Fc=F2;uc=U2[Fc].copy();m=np.ptp(uc[:,:,0],axis=1)>.08;uc[m,:,0]=np.where(uc[m,:,0]<0,uc[m,:,0]+np.where(np.abs(uc[m,:,0]).max(1,keepdims=True)>.2,2*np.pi*.165,2*np.pi*.033),uc[m,:,0]);idx=np.arange(Fc.size).reshape(-1,4);s.maille('haut',V2,uc.reshape(-1,2),[[[int(a),int(k)] for a,k in zip(c,d)] for c,d in zip(Fc,idx)],w2)
-    hw=lambda y:np.interp(y,[0,1],[.140,.092]);P_,F_,w_,U_=empiece(V,n,w,R0,2,1,~b,lambda u,v:((u*2-1)*np.interp(v,[0,.30,1],[.145,.145,.088]),bas+.066+.185*v),44,38,.010,.022);s.maille('poche',P_,U_,paires(F_),w_)
-    hb=V[~b][:,1].min()+.035   # le pantalon s'arrête juste au-dessus du bord du sweat
-    V,F,w,X,_=cache(s,'capuche');V=lissage(V,F,2,.4);V2,F2,w2,bi=levre(V,F,w,.005,.02);s.maille('capuche',V2,np.zeros((len(V2),2)),paires(F2),w2)
+    hw=lambda y:np.interp(y,[0,1],[.140,.092]);P_,F_,w_,U_=empiece(V,n,w,R0,2,1,~b,lambda u,v:((u*2-1)*np.interp(v,[0,.30,1],[.145,.145,.088]),bas+.092+.165*v),44,38,.010,.022);s.maille('poche',P_,U_,paires(F_),w_)
+    hb=V[~b][:,1].min()+.085   # le pantalon s'arrête juste au-dessus du bord du sweat
+    V,F,w,X,_=cache(s,'capuche');V=lissage(V,F,4,.5);m=np.clip((np.arange(len(V))%44-33)/6,0,1)[:,None];V=V*(1-m)+lissage(V,F,22,.5)*m;V2,F2,w2,bi=levre(V,F,w,.007,.022);s.maille('capuche',V2,np.zeros((len(V2),2)),paires(F2),w2)
     V,F,w,Xb,R0=cache(s,'bas');F=F[~(V[F][:,:,1]>hb).all(1)];F=F[(R0[F][:,:,1]>R0[F[:,0]][:,1].min()+.062).all(1)];V=par_dessus(s,V,F,'shoes/shoes04');V2,F2,w2,bi=levre(V,F,w);s.maille('bas',V2,np.zeros((len(V2),2)),paires(F2),w2);n=normales(V,F);ge=s.h['lowerleg01.L'];T_=Tas();q=[]
     for sg in(1,-1):
         ma=R0[:,0]*sg>.02;zc=s.h['upperleg02.L'][2]-.005;y0=ge[1]+.075

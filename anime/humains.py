@@ -33,7 +33,7 @@ def m_peau(nom,tex):   # peau : photo + pores + gras + suie ; renvoie (matière,
     m,N,L,b=mat(nom,Subsurface_Weight=.55,Subsurface_Scale=.0055,Specular_IOR_Level=.42,Coat_Weight=.10,Coat_Roughness=.28);b.inputs['Subsurface Radius'].default_value=(1,.32,.16)
     t=img(N,tex+'-peau.jpg');t.interpolation='Cubic';r=img(N,tex+'-peau-r.jpg',False);r.interpolation='Cubic';c=nd(N,'SeparateColor');L.new(r.outputs[0],c.inputs[0]);su=valeur(N);uv=nd(N,'TexCoord').outputs['UV']
     # suie : voile gris-brun translucide (joues, front, arête du nez) ; la peau ne perd jamais plus de 45 % de sa clarté
-    k=calc(N,L,'MULTIPLY',plage(N,L,c.outputs[2],.34,.80,.10,1.,True),nd_borne(N,L,su));gr=bruit(N,L,uv,26.,6.,.7);k=calc(N,L,'MULTIPLY',k,plage(N,L,gr,.30,.68,.45,1.));L.new(melange(N,L,1.,t.outputs[0],melange(N,L,k,(1.,1.,1.),(.60,.555,.53)),'MULTIPLY'),b.inputs['Base Color'])
+    k=calc(N,L,'MULTIPLY',plage(N,L,c.outputs[2],.16,.60,.15,1.,True),nd_borne(N,L,su));gr=bruit(N,L,uv,60.,5.,.7);k=calc(N,L,'MULTIPLY',k,plage(N,L,gr,.30,.70,.72,1.));L.new(melange(N,L,1.,t.outputs[0],melange(N,L,k,(1.,1.,1.),(.59,.545,.515)),'MULTIPLY'),b.inputs['Base Color'])
     L.new(calc(N,L,'ADD',calc(N,L,'MULTIPLY',c.outputs[1],.84),calc(N,L,'MULTIPLY',k,.16)),b.inputs['Roughness'])
     v=nd(N,'TexVoronoi');v.inputs['Scale'].default_value=620;L.new(uv,v.inputs['Vector']);p=relief(N,L,b,c.outputs[0],.55,.0011);relief(N,L,b,plage(N,L,v.outputs['Distance'],0,.45),.16,.0005,p);return m,su
 BRAISE=(1.,.20,.025)
@@ -79,8 +79,8 @@ def m_metal(nom,tons,rug=.38):   # métal ou plastique usé ; tons : (position, 
     while len(r.color_ramp.elements)<len(tons):r.color_ramp.elements.new(.5)
     for e,(p_,q,a) in zip(r.color_ramp.elements,tons):e.position=p_;e.color=(*q,a)
     L.new(uv.outputs[0],r.inputs[0]);n=bruit(N,L,v,38.,6.,.7,.8);us=plage(N,L,n,.54,.66,0,.55,True);L.new(melange(N,L,us,r.outputs[0],(.10,.085,.07)),b.inputs['Base Color']);L.new(calc(N,L,'MULTIPLY',r.outputs[1],calc(N,L,'SUBTRACT',1.,us)),b.inputs['Metallic']);L.new(plage(N,L,n,.3,.7,rug*.75,rug*1.45),b.inputs['Roughness']);relief(N,L,b,bruit(N,L,v,420.,3.,.6),.12,.0005);return m
-def m_plaque(nom,coul):   # plaque d'armure peinte : arêtes usées jusqu'au métal (U.x = distance au bord)
-    m,N,L,b=mat(nom,Metallic=.85,Roughness=.4);v=repos(N);uv=nd(N,'SeparateXYZ');L.new(nd(N,'TexCoord').outputs['UV'],uv.inputs[0]);n=bruit(N,L,v,55.,6.,.7,.5);g_=bruit(N,L,v,9.,5.,.6);us=calc(N,L,'MAXIMUM',plage(N,L,calc(N,L,'ADD',uv.outputs[0],calc(N,L,'MULTIPLY',n,.006)),.0035,.0062,1,0,True),plage(N,L,n,.66,.72,0,.8,True));c=melange(N,L,plage(N,L,g_,.35,.7,0,.6),coul,tuple(.45*x for x in coul));L.new(melange(N,L,us,c,(.42,.39,.35)),b.inputs['Base Color']);L.new(plage(N,L,n,.3,.7,.28,.58),b.inputs['Roughness']);p=relief(N,L,b,n,.18,.0012);ra=bruit(N,L,v,70.,2.,.5,0.,(1,1,.05));relief(N,L,b,plage(N,L,ra,.60,.66),.15,.0005,p);return m
+def m_plaque(nom,coul,met=.85):   # plaque d'armure peinte : arêtes usées jusqu'au métal (U.x = distance au bord)
+    m,N,L,b=mat(nom,Metallic=met,Roughness=.4);v=repos(N);uv=nd(N,'SeparateXYZ');L.new(nd(N,'TexCoord').outputs['UV'],uv.inputs[0]);n=bruit(N,L,v,55.,6.,.7,.5);g_=bruit(N,L,v,9.,5.,.6);us=calc(N,L,'MAXIMUM',plage(N,L,calc(N,L,'ADD',uv.outputs[0],calc(N,L,'MULTIPLY',n,.006)),.0035,.0062,1,0,True),plage(N,L,n,.66,.72,0,.8,True));c=melange(N,L,plage(N,L,g_,.35,.7,0,.6),coul,tuple(.45*x for x in coul));L.new(melange(N,L,us,c,(.42,.39,.35) if met>.5 else tuple(min(.3,2.1*x) for x in coul)),b.inputs['Base Color']);L.new(plage(N,L,n,.3,.7,*((.28,.58) if met>.5 else (.50,.74))),b.inputs['Roughness']);p=relief(N,L,b,n,.18,.0012);ra=bruit(N,L,v,70.,2.,.5,0.,(1,1,.05));relief(N,L,b,plage(N,L,ra,.60,.66),.15,.0005,p);return m
 def m_cuir(nom,tex,clair=.5,norme=None):
     m,N,L,b=mat(nom,Roughness=.5,Specular_IOR_Level=.4);t=img(N,tex);h=nd(N,'HueSaturation');h.inputs['Value'].default_value=clair;h.inputs['Saturation'].default_value=.6;L.new(t.outputs[0],h.inputs['Color']);v=repos(N);L.new(melange(N,L,plage(N,L,bruit(N,L,v,24.,6.,.7),.5,.72,0,.5,True),h.outputs[0],(.075,.062,.05)),b.inputs['Base Color']);L.new(plage(N,L,bruit(N,L,v,60.,4.),.3,.7,.42,.72),b.inputs['Roughness'])
     if norme:x=nd(N,'NormalMap');L.new(img(N,norme,False).outputs[0],x.inputs['Color']);L.new(x.outputs[0],b.inputs['Normal'])
@@ -92,7 +92,7 @@ EXPR={'neutre':{'grand':.22},
  'rage':{'fache':1.05,'plisse':.35,'nezplisse':1.,'grimace':.55,'retrait':.4,'baisse':.45,'cou':.8,'narine':.8,'bouche':.12},
  'epuise':{'ferme':.16,'triste':.45,'bouche':.10,'moue':.15},
  'yeux_fermes':{'ferme':1.},
- 'ironique':{'sourireG':.75,'sourire':.12,'hautsourcilG':.40,'plisseG':.35,'plisse':.15},
+ 'ironique':{'grand':.45,'sourireG':.75,'sourire':.12,'hautsourcilG':.40,'plisseG':.35,'plisse':.15},
  'surprise':{'grand':.85,'hautsourcil':.95,'bouche':.30,'oh':.15,'narine':.2}}
 def cle(n):
     import unicodedata
@@ -157,7 +157,7 @@ class Humain(Corps):
         if k not in s._mou:
             f=np.asarray(s.m[k]['F'])[:,:,0];V=s.m[k]['V'];n=len(V);e=np.concatenate([f[:,[q,(q+1)%4]] for q in range(4)]);e=e[e[:,0]!=e[:,1]];A=coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(n,n)).tocsr();A.data[:]=1;g=np.maximum(np.asarray(A.sum(1)).ravel(),1);L=(identity(n)*.35+coo_matrix((.65/g,(range(n),range(n))),(n,n))@A).tocsr();v0=np.arange(n);v0[e[:,0]]=e[:,1];S=V
             for _ in range(tours):S=L@S
-            s._mou[k]=(f,L,v0,np.einsum('nji,nj->ni',s._repere(S,f,v0),V-S))
+            s._mou[k]=(f,L,v0,np.einsum('nji,nj->ni',s._repere(S,f,v0),V-S));q=np.linalg.norm(s._mou[k][3],axis=1,keepdims=True);s._mou[k][3][:]*=np.minimum(1,.016/np.maximum(q,1e-6))
         f,L,v0,D_=s._mou[k];S=o
         for _ in range(tours):S=L@S
         return S+np.einsum('nij,nj->ni',s._repere(S,f,v0),D_)
@@ -179,18 +179,18 @@ class Humain(Corps):
             for a,e in J:
                 A=s.h[s.i[a]];d=s.h[s.i[e]]-A;L=np.linalg.norm(d);d=d/L;f=np.cross(d,[1.,0,0]);f/=np.linalg.norm(f);g=np.cross(d,f);S_=1 if a[-1]=='L' else -1
                 def cyl(X):q=X-A;z=q@d;q=q-z[:,None]*d;h=np.linalg.norm(q,axis=1);n=q/np.maximum(h,1e-6)[:,None];return np.c_[z,.09*(n@f),.09*(n@g)],h,n
-                Cb,hb,_=cyl(b[b[:,0]*S_>.004]);Cv,hv,n=cyl(V);r=hb[cKDTree(Cb).query(Cv,8)[1]].max(1);s._n0[k].append((n,np.minimum(r+.016,np.maximum(hv,.02)+.022*np.clip((s.h[s.i['upperleg01.L']][1]-.12-V[:,1])/.2,0,1))))
+                Cb,hb,_=cyl(b[b[:,0]*S_>.004]);Cv,hv,n=cyl(V);r=hb[cKDTree(Cb).query(Cv,8)[1]].max(1);s._n0[k].append((n,np.minimum(r+.012,np.maximum(hv,.02)+.022*np.clip((s.h[s.i['upperleg01.L']][1]-.12-V[:,1])/.2,0,1))))
             e=np.concatenate([np.asarray(s.m[k]['F'])[:,[q,(q+1)%4],0] for q in range(4)]);s._n0[k+'/e']=(e[:,0],e[:,1],np.maximum(np.bincount(e.ravel(),minlength=len(V)),1))
         y0=s.h[s.i['upperleg01.L']][1];e0,e1,nb=s._n0[k+'/e'];b0=o.copy()
         def sort(o):   # un point entré dans la jambe ressort par le côté où il était
             for (a,e),(n0,r) in zip(J,s._n0[k]):
-                A=P[s.i[a]];d=P[s.i[e]]-A;u=((o-A)@d)/(d@d);c=a[-2:];f1=P[s.i['lowerleg01'+c]]-P[s.i['upperleg01'+c]];f2=P[s.i['foot'+c]]-P[s.i['lowerleg01'+c]];pli=max(0,1-f1@f2/np.linalg.norm(f1)/np.linalg.norm(f2));r=r+.045*min(1,pli*1.6)*np.exp(-((u-(1 if 'upper' in a else 0))/.22)**2);q=o-A-np.clip(u,0,1)[:,None]*d;n=n0@G[s.i[a]].T;b=(q*n).sum(1);pe=(q*q).sum(1)-b*b;so=np.sqrt(np.maximum(r*r-pe,0));j=np.where((pe<r*r)&(b<so)&(b>-.15)&(u>-.2)&(u<1.2)&(V[:,1]<y0+.03))[0]
+                A=P[s.i[a]];d=P[s.i[e]]-A;u=((o-A)@d)/(d@d);c=a[-2:];f1=P[s.i['lowerleg01'+c]]-P[s.i['upperleg01'+c]];f2=P[s.i['foot'+c]]-P[s.i['lowerleg01'+c]];pli=max(0,1-f1@f2/np.linalg.norm(f1)/np.linalg.norm(f2));r=r+.030*min(1,pli*1.6)*np.exp(-((u-(1 if 'upper' in a else 0))/.22)**2);q=o-A-np.clip(u,0,1)[:,None]*d;n=n0@G[s.i[a]].T;b=(q*n).sum(1);pe=(q*q).sum(1)-b*b;so=np.sqrt(np.maximum(r*r-pe,0));j=np.where((pe<r*r)&(b<so)&(b>-.15)&(u>-.2)&(u<1.2)&(V[:,1]<y0+.03))[0]
                 if len(j):o[j]+=n[j]*(so-b)[j][:,None]
             return o
         o=sort(o)
         for _ in range(2):   # le tissu voisin suit : pas de trou ni de marche
             D_=o-b0
-            for _ in range(7):M=np.stack([np.bincount(e0,D_[e1,c],len(V))+np.bincount(e1,D_[e0,c],len(V)) for c in range(3)],1)/nb[:,None];D_=.3*D_+.7*M
+            for _ in range(14):M=np.stack([np.bincount(e0,D_[e1,c],len(V))+np.bincount(e1,D_[e0,c],len(V)) for c in range(3)],1)/nb[:,None];D_=.3*D_+.7*M
             o=sort(b0+D_)
         s._dep[k]=o-o0
         return o
@@ -226,8 +226,8 @@ class Victor(Humain):
     """Victor, 28 ans, chef d'équipe : manteau tactique clair, plastron léger."""
     FICHIER='h-victor';DESSUS=('manteau',);MOU={'manteau':14};SUIT={'pieces':'manteau','cuirs':'manteau'}
     def __init__(s):
-        pe,su=m_peau('victor-peau','h-victor');BE=(.150,.132,.108);co=dict(grain=1500.,chine=.16,trame=True,velours=.05,rug=.88,salete=(.16,.13,.10),sale=.35);M={'corps':pe,'dents':m_dents(),'langue':mat('langue',Base_Color=(.42,.13,.12),Roughness=.25)[0],'cils':m_poil('victor-cils',(.018,.012,.009),alpha='h-cils.png'),'haut':m_tissu('sous-pull',(.030,.032,.036),grain=1300.,chine=.35,velours=.2),'plaques':m_plaque('plaques',(.20,.19,.18)),'bas':m_tissu('pantalon-v',(.045,.042,.038),grain=1500.,chine=.2,trame=True,velours=.1,rug=.8,plis=.5),'manteau':m_tissu('manteau',BE,**co),'pieces':m_tissu('pieces',tuple(.92*x for x in BE),couture=True,**co),'cuirs':m_tissu('cuirs',(.060,.036,.022),grain=900.,chine=.2,velours=0.,rug=.46,sale=.4),'metal':m_metal('boucles',[(0.,(.10,.10,.10),1.),(.3,(.42,.38,.31),1.)],.3),'chaussures':m_cuir('bottes-v','h-chaussures.jpg',1.1,'h-chaussures-n.jpg')}
-        super().__init__(M);s.v_suie=[su];s.globes(*m_oeil('victor-oeil','h-iris-clair.png',.75),m_cornee());s.courbes('cheveux',m_cheveux('victor-cheveux',(.130,.070,.038)));s.poils('sourcils',m_poil('victor-sourcils',(.045,.026,.016)));s.poils('barbe',m_poil('victor-barbe',(.070,.040,.024)))
+        pe,su=m_peau('victor-peau','h-victor');BE=(.150,.132,.108);co=dict(grain=1500.,chine=.16,trame=True,velours=.05,rug=.88,salete=(.16,.13,.10),sale=.35);M={'corps':pe,'dents':m_dents(),'langue':mat('langue',Base_Color=(.42,.13,.12),Roughness=.25)[0],'cils':m_poil('victor-cils',(.018,.012,.009),alpha='h-cils.png'),'haut':m_tissu('sous-pull',(.030,.032,.036),grain=1300.,chine=.35,velours=.2),'plaques':m_plaque('plaques',(.070,.067,.062),0.),'bas':m_tissu('pantalon-v',(.045,.042,.038),grain=1500.,chine=.2,trame=True,velours=.1,rug=.8,plis=.5),'manteau':m_tissu('manteau',BE,**co),'pieces':m_tissu('pieces',tuple(.92*x for x in BE),couture=True,**co),'cuirs':m_tissu('cuirs',(.060,.036,.022),grain=900.,chine=.2,velours=0.,rug=.46,sale=.4),'metal':m_metal('boucles',[(0.,(.10,.10,.10),1.),(.3,(.42,.38,.31),1.)],.3),'chaussures':m_cuir('bottes-v','h-chaussures.jpg',1.1,'h-chaussures-n.jpg')}
+        super().__init__(M);s.v_suie=[su];s.globes(*m_oeil('victor-oeil','h-iris-clair.png',.75),m_cornee());s.courbes('cheveux',m_cheveux('victor-cheveux',(.015,.0068,.0034),.19,.35,1.27));s.poils('sourcils',m_poil('victor-sourcils',(.045,.026,.016)));s.poils('barbe',m_poil('victor-barbe',(.070,.040,.024)))
 class Veilleur(Humain):
     DESSUS=('cape',)
     def __init__(s,i):
