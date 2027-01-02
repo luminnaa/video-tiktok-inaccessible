@@ -1,0 +1,387 @@
+{
+ "version": "provisoire",
+ "ips": 24,
+ "duree": 48.7917,
+ "images": 1171,
+ "plans": [
+  {
+   "plan": 1,
+   "debut": 0.0,
+   "fin": 2.5,
+   "image_debut": 0,
+   "image_fin": 60
+  },
+  {
+   "plan": 2,
+   "debut": 2.5,
+   "fin": 4.25,
+   "image_debut": 60,
+   "image_fin": 102
+  },
+  {
+   "plan": 3,
+   "debut": 4.25,
+   "fin": 5.1667,
+   "image_debut": 102,
+   "image_fin": 124
+  },
+  {
+   "plan": 4,
+   "debut": 5.1667,
+   "fin": 8.7917,
+   "image_debut": 124,
+   "image_fin": 211
+  },
+  {
+   "plan": 5,
+   "debut": 8.7917,
+   "fin": 11.0417,
+   "image_debut": 211,
+   "image_fin": 265
+  },
+  {
+   "plan": 6,
+   "debut": 11.0417,
+   "fin": 12.5417,
+   "image_debut": 265,
+   "image_fin": 301
+  },
+  {
+   "plan": 7,
+   "debut": 12.5417,
+   "fin": 14.1667,
+   "image_debut": 301,
+   "image_fin": 340
+  },
+  {
+   "plan": 8,
+   "debut": 14.1667,
+   "fin": 16.4167,
+   "image_debut": 340,
+   "image_fin": 394
+  },
+  {
+   "plan": 9,
+   "debut": 16.4167,
+   "fin": 17.9167,
+   "image_debut": 394,
+   "image_fin": 430
+  },
+  {
+   "plan": 10,
+   "debut": 17.9167,
+   "fin": 19.9167,
+   "image_debut": 430,
+   "image_fin": 478
+  },
+  {
+   "plan": 11,
+   "debut": 19.9167,
+   "fin": 22.1667,
+   "image_debut": 478,
+   "image_fin": 532
+  },
+  {
+   "plan": 12,
+   "debut": 22.1667,
+   "fin": 23.9167,
+   "image_debut": 532,
+   "image_fin": 574
+  },
+  {
+   "plan": 13,
+   "debut": 23.9167,
+   "fin": 25.6667,
+   "image_debut": 574,
+   "image_fin": 616
+  },
+  {
+   "plan": 14,
+   "debut": 25.6667,
+   "fin": 27.0417,
+   "image_debut": 616,
+   "image_fin": 649
+  },
+  {
+   "plan": 15,
+   "debut": 27.0417,
+   "fin": 30.2917,
+   "image_debut": 649,
+   "image_fin": 727
+  },
+  {
+   "plan": 16,
+   "debut": 30.2917,
+   "fin": 35.5417,
+   "image_debut": 727,
+   "image_fin": 853
+  },
+  {
+   "plan": 17,
+   "debut": 35.5417,
+   "fin": 38.2917,
+   "image_debut": 853,
+   "image_fin": 919
+  },
+  {
+   "plan": 18,
+   "debut": 38.2917,
+   "fin": 40.2917,
+   "image_debut": 919,
+   "image_fin": 967
+  },
+  {
+   "plan": 19,
+   "debut": 40.2917,
+   "fin": 41.7917,
+   "image_debut": 967,
+   "image_fin": 1003
+  },
+  {
+   "plan": 20,
+   "debut": 41.7917,
+   "fin": 43.7917,
+   "image_debut": 1003,
+   "image_fin": 1051
+  },
+  {
+   "plan": 21,
+   "debut": 43.7917,
+   "fin": 45.7917,
+   "image_debut": 1051,
+   "image_fin": 1099
+  },
+  {
+   "plan": 22,
+   "debut": 45.7917,
+   "fin": 48.7917,
+   "image_debut": 1099,
+   "image_fin": 1171
+  }
+ ],
+ "repliques": [
+  {
+   "perso": "NOE",
+   "texte": "Je suis mort sept fois.",
+   "debut": 0.75,
+   "fin": 2.35,
+   "plan": 1
+  },
+  {
+   "perso": "NOE",
+   "texte": "Ça, c'est la première.",
+   "debut": 2.65,
+   "fin": 4.0,
+   "plan": 2
+  },
+  {
+   "perso": "NOE",
+   "texte": "Les autres combattent. Moi… je porte les sacs.",
+   "debut": 5.417,
+   "fin": 8.617,
+   "plan": 4
+  },
+  {
+   "perso": "VICTOR",
+   "texte": "Reste derrière, porteur.",
+   "debut": 9.242,
+   "fin": 10.742,
+   "plan": 5
+  },
+  {
+   "perso": "VICTOR",
+   "texte": "On se replie !",
+   "debut": 14.517,
+   "fin": 15.517,
+   "plan": 8
+  },
+  {
+   "perso": "VICTOR",
+   "texte": "Désolé.",
+   "debut": 16.667,
+   "fin": 17.367,
+   "plan": 9
+  },
+  {
+   "perso": "NOE",
+   "texte": "Ouvrez ! Ouvrez !",
+   "debut": 18.217,
+   "fin": 19.717,
+   "plan": 10
+  },
+  {
+   "perso": "NOE",
+   "texte": "… Tant pis.",
+   "debut": 22.867,
+   "fin": 23.667,
+   "plan": 12
+  },
+  {
+   "perso": "NOE",
+   "texte": "[cri]",
+   "debut": 24.017,
+   "fin": 25.617,
+   "plan": 13
+  },
+  {
+   "perso": "ALDRIC",
+   "texte": "Tu es faible.",
+   "debut": 27.792,
+   "fin": 28.892,
+   "plan": 15
+  },
+  {
+   "perso": "NOE",
+   "texte": "… Merci.",
+   "debut": 29.342,
+   "fin": 30.042,
+   "plan": 15
+  },
+  {
+   "perso": "ALDRIC",
+   "texte": "Tu as couru vers lui. Pourquoi ?",
+   "debut": 30.442,
+   "fin": 32.542,
+   "plan": 16
+  },
+  {
+   "perso": "NOE",
+   "texte": "J'avais plus rien à perdre.",
+   "debut": 32.892,
+   "fin": 34.242,
+   "plan": 16
+  },
+  {
+   "perso": "ALDRIC",
+   "texte": "Parfait.",
+   "debut": 34.542,
+   "fin": 35.342,
+   "plan": 16
+  },
+  {
+   "perso": "NOE",
+   "texte": "Y a deux fois oui.",
+   "debut": 36.392,
+   "fin": 37.392,
+   "plan": 17
+  },
+  {
+   "perso": "ALDRIC",
+   "texte": "Je sais.",
+   "debut": 37.492,
+   "fin": 38.142,
+   "plan": 17
+  },
+  {
+   "perso": "NOE",
+   "texte": "… J'ai gagné ?",
+   "debut": 44.692,
+   "fin": 45.592,
+   "plan": 21
+  },
+  {
+   "perso": "ALDRIC",
+   "texte": "Petit… C'était le plus faible.",
+   "debut": 46.142,
+   "fin": 48.342,
+   "plan": 22
+  }
+ ],
+ "chocs": [
+  {
+   "nom": "yeux",
+   "plan": 1,
+   "t": 1.9
+  },
+  {
+   "nom": "cuivres",
+   "plan": 2,
+   "t": 2.6
+  },
+  {
+   "nom": "titre",
+   "plan": 3,
+   "t": 4.25
+  },
+  {
+   "nom": "oeil",
+   "plan": 6,
+   "t": 11.792
+  },
+  {
+   "nom": "rugissement",
+   "plan": 7,
+   "t": 12.792
+  },
+  {
+   "nom": "porte",
+   "plan": 9,
+   "t": 17.417
+  },
+  {
+   "nom": "poing",
+   "plan": 10,
+   "t": 18.267
+  },
+  {
+   "nom": "poing",
+   "plan": 10,
+   "t": 18.917
+  },
+  {
+   "nom": "impact",
+   "plan": 14,
+   "t": 25.667
+  },
+  {
+   "nom": "armure",
+   "plan": 18,
+   "t": 38.392
+  },
+  {
+   "nom": "armure",
+   "plan": 18,
+   "t": 38.792
+  },
+  {
+   "nom": "armure",
+   "plan": 18,
+   "t": 39.192
+  },
+  {
+   "nom": "armure",
+   "plan": 18,
+   "t": 39.592
+  },
+  {
+   "nom": "yeux",
+   "plan": 18,
+   "t": 39.992
+  },
+  {
+   "nom": "blocage",
+   "plan": 19,
+   "t": 40.842
+  },
+  {
+   "nom": "lame",
+   "plan": 20,
+   "t": 42.092
+  },
+  {
+   "nom": "effondrement",
+   "plan": 20,
+   "t": 42.792
+  },
+  {
+   "nom": "yeux",
+   "plan": 22,
+   "t": 45.992
+  },
+  {
+   "nom": "coupe_noir",
+   "plan": 22,
+   "t": 48.742
+  }
+ ]
+}
