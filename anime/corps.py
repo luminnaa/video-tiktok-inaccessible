@@ -24,7 +24,7 @@ CONF={'noe':JEUNE|{'marge':.3,'gonfle':.06,'habits':['bottom/toigo_wool_pants','
  'nu':JEUNE|{'muscle':.62,'weight':.42,'marge':.3,'habits':['shoes/shoes01']}}   # « nu » : le corps qui porte l'armure
 # corps réalistes de humains.py (fabriqués par humains_prep.py, pas par ce fichier)
 METIS=lambda k:{'macrodetails/asian-male-young':k,'macrodetails/caucasian-male-young':-k}
-HUMAINS={'h-noe':JEUNE|{'muscle':.42,'weight':.28,'fine':METIS(.35)|{'chin/chin-width-decr':.2,'nose/nose-scale-horiz-decr':.2,'cheek/*-cheek-volume-decr':.35}},
+HUMAINS={'h-noe':JEUNE|{'muscle':.33,'weight':.27,'fine':METIS(.35)|{'chin/chin-width-decr':.2,'nose/nose-scale-horiz-decr':.2,'cheek/*-cheek-volume-decr':.35}},
  'h-victor':JEUNE|{'age':.10,'muscle':.66,'weight':.42,'height':.68,'ideal':.7,'fine':{'chin/chin-width-incr':.15,'chin/chin-prominent-incr':.25,'chin/chin-bones-incr':.35,'cheek/*-cheek-bones-incr':.35,'cheek/*-cheek-volume-decr':.25,'nose/nose-scale-horiz-decr':.25,'nose/nose-hump-incr':.15,'eyebrows/eyebrows-trans-down':.25,'head/head-fat-decr':.3,'mouth/mouth-scale-horiz-incr':.15}},
  'h-veilleur0':JEUNE|{'age':.25,'muscle':.90,'weight':.62,'height':.85,'fine':{'neck/neck-scale-horiz-incr':.4}},
  'h-veilleur1':{'sexe':'female','age':.05,'muscle':.62,'weight':.38,'height':.56,'ideal':.8,'fine':{}},

@@ -1,6 +1,6 @@
 # Montage d'un épisode : images brutes + effets + sous-titres + son -> MP4 prêt pour TikTok.
 #   python montage.py BRUT SORTIE.mp4 [--travail DOSSIER] [--duree 55] [--plans 14,20] [--images 616,620] [--controle] [--strict] [--effets fichier.py] [--son son/ep1.wav] [--minutage son/minutage.json] [--garde]
-# BRUT/0000.png… : images 3D (numéro = image à 24 i/s). Facultatif à côté : BRUT/../m/0000.png (masque blanc du Chevalier, pour l'aura), BRUT/../yeux.json ({"616":[[x,y],[x,y]],…} en pixels 1080x1920).
+# BRUT/0000.png… : images 3D (numéro = image à 24 i/s). Facultatif à côté : BRUT/../m/0000.png (masque blanc du Chevalier, pour l'aura), BRUT/../y/0000.json ([[x,y],[x,y]] : les deux yeux en pixels 1080x1920, pour la traînée) ou un seul BRUT/../yeux.json ({"616":[[x,y],[x,y]],…}).
 # Reprise : relancer la même commande ; seules les images absentes ou changées sont refaites. --duree s'arrête proprement au bout de N secondes (code 3 = il en reste). --garde : ne pas tout refaire si effets.py a changé.
 # Calcul lourd : lancer avec  flock /tmp/claude-0/s/589975577628/scratchpad/lourd.lock python montage.py …
 import sys,os,json,time,hashlib,subprocess,argparse,math,functools
@@ -9,12 +9,12 @@ import effets as FX
 from effets import np,Image,W,H,F4,D
 IPS=24
 # ------------------------------------------------------------------ effets demandés, plan par plan
-# Chaque ligne : (nom, réglages). Temps en secondes depuis le début du plan (de, a), ou depuis un choc du minutage (choc='porte', rang=0). k=(début,fin) : force qui évolue de « de » à « a ».
-# Avant l'étalonnage : aura, yeux, cendres, lignes, zoom, file. Après : impact, lame, aberration, titre, grave, compteur, fondu, noir. Les secousses suivent toutes seules les chocs du minutage (voir CHOCS).
+# Chaque ligne : (nom, réglages). Temps en secondes depuis le début du plan (de, a), ou depuis un choc du minutage (choc='porte', rang=0). k=(début,fin) : force qui évolue de « de » à « a » (ou en « monte » secondes puis reste ; chute>1 : vite au début).
+# Avant l'étalonnage : aura, yeux, statues, cendres, lignes, zoom, file. Après : impact, lame, lueur, aberration, titre, grave, compteur, fondu, noir. Les secousses suivent toutes seules les chocs du minutage (voir CHOCS).
 LIGNES17=['SEPT BRAISES.','SEPT VIES.',('',.5),('ACCEPTER ?',.72),('OUI      OUI',.9)]
 EFFETS={
  1:[('cendres',dict(n=26,force=.9,braises=.25)),('fondu',dict(de=0,a=.35))],
- 2:[('cendres',dict(n=34,braises=.45)),('aura',dict(force=.8)),('zoom',dict(choc='cuivres',de=0,a=.30,k=(.55,0)))],
+ 2:[('cendres',dict(n=34,braises=.45)),('aura',dict(force=.8,chaleur=.75)),('zoom',dict(choc='cuivres',de=0,a=.30,k=(.55,0)))],
  3:[('titre',dict()),('cendres',dict(n=14,force=.7,braises=.3,apres=True))],
  4:[('cendres',dict(n=18,force=.7,braises=.3))],
  5:[('cendres',dict(n=16,force=.6,braises=.15))],
@@ -24,21 +24,30 @@ EFFETS={
  9:[('noir',dict(choc='porte',de=.10))],
  11:[('cendres',dict(n=14,force=.6,braises=.1))],
  13:[('zoom',dict(centre=(540,800),de=.6,k=(.1,.45))),('lignes',dict(centre=(540,800),k=(.45,1.)))],
- 14:[('impact',dict(choc='impact',n=5,centre=(540,900),suite='noir'))],
+ 14:[('impact',dict(choc='impact',n=5,centre=(600,800),gros=2.5,suite='noir'))],
  17:[('grave',dict(lignes=LIGNES17,de=.05,a=1.15,fin=.40))],
  18:[('lignes',dict(centre=(540,900),k=(.35,.5)))],
- 19:[('aura',dict(force=.8,choc='blocage',de=0)),('impact',dict(choc='blocage',n=3,centre=(540,760))),('aberration',dict(choc='blocage',de=.25,a=.75,k=(.9,0)))],
+ 19:[('aura',dict(force=.8,choc='blocage',de=0)),('impact',dict(choc='blocage',n=3,centre=(540,760),gros=2.5)),('aberration',dict(choc='blocage',de=.25,a=.75,k=(.9,0)))],
  20:[('lame',dict(choc='lame',p0=(40,1480),p1=(1040,360),duree=1.15)),('cendres',dict(choc='effondrement',n=46,braises=.5))],
  21:[('cendres',dict(n=44,braises=.35)),('aura',dict(force=.5,chaleur=.65)),('compteur',dict(n=6,de=.10))],
- 22:[('cendres',dict(n=36,braises=.4)),('aura',dict(force=.9))],
+ # plans ajoutés : 23 après le 4, 24 après le 12, 25 après le 13, 26 après le 17, 27 après le 19, 28 après le 20
+ 23:[('cendres',dict(n=20,force=.8,braises=.6)),('zoom',dict(choc='passage',de=0,monte=.35,k=(.10,1.),centre=(540,820),net=.05)),('lueur',dict(choc='passage',de=0,monte=.35,k=(.05,1.),centre=(540,820)))],
+ 24:[('cendres',dict(n=22,force=.8,braises=.25)),('zoom',dict(choc='pas',de=0,a=.25,k=(.45,0),centre=(540,1150)))],
+ 25:[('zoom',dict(centre=(540,780),k=(.05,.55))),('lignes',dict(sens=None,centre=(540,780),k=(.25,1.)))],
+ 26:[('cendres',dict(n=14,force=.7,braises=.8)),('lueur',dict(choc='braise',de=0,a=.6,k=(.62,0),chute=2.2)),('aberration',dict(choc='braise',de=0,a=.3,k=(.9,0)))],
+ 27:[('aura',dict(force=.85,chaleur=.68)),('yeux',dict(k=.85,flux=(-6,-5))),('cendres',dict(n=40,braises=.45))],
+ 28:[('aura',dict(force=.75,chaleur=.68)),('cendres',dict(n=54,braises=.4))],
+ 22:[('statues',dict(choc='yeux',de=0,k=(.4,1.))),('cendres',dict(n=36,braises=.4)),('aura',dict(force=.8,chaleur=.7))],
 }
-CHOCS={'cuivres':.30,'titre':.55,'oeil':.22,'rugissement':.75,'porte':1.1,'poing':.40,'impact':1.3,'armure':.38,'blocage':1.35,'effondrement':.7}   # force de la secousse à chaque choc
+CHOCS={'cuivres':.30,'titre':.55,'oeil':.22,'rugissement':.75,'porte':1.1,'poing':.40,'impact':1.3,'armure':.38,'blocage':1.35,'effondrement':.7,'pas':{24:.9,27:.25,0:.5},'passage':.25,'braise':.2}   # force de la secousse à chaque choc ; {plan:force, 0:pour les autres plans} si elle change selon le plan
+# Lumière de chaque plan : nuit_ (0 à 1) creuse les noirs et refroidit la pierre sans toucher la braise, brume enlève le voile gris, expo règle la lumière générale.
+TON={2:dict(nuit_=.60),4:dict(nuit_=.35,brume=.3),5:dict(nuit_=.45),6:dict(nuit_=.2),7:dict(nuit_=.60),8:dict(nuit_=.60,expo=.86),9:dict(nuit_=.45),10:dict(nuit_=.45),11:dict(nuit_=.40),12:dict(nuit_=.40),13:dict(nuit_=.55),14:dict(nuit_=.60),17:dict(nuit_=.3,expo=.55),19:dict(nuit_=.55),20:dict(nuit_=.60),21:dict(nuit_=.50),22:dict(nuit_=.42),23:dict(nuit_=.30,brume=.3),24:dict(nuit_=.60),25:dict(nuit_=.60),27:dict(nuit_=.50),28:dict(nuit_=.55)}
 SANS_IMAGE={3}        # plans entièrement dessinés ici : pas d'image 3D nécessaire
-SOMBRE={1,3,9,14,15,16,17,22}   # plans où une image presque noire est normale
+SOMBRE={1,3,9,14,15,16,17,18,22,26}   # plans où une image presque noire est normale
 # ------------------------------------------------------------------ minutage
 class Minutage:
     def __init__(s,f):
-        j=json.load(open(f));s.n=int(j['images']);s.duree=s.n/IPS;s.plans=j['plans'];s.chocs=j.get('chocs',[]);s.st=[]
+        j=json.load(open(f));s.n=int(j['images']);s.duree=s.n/IPS;s.plans=sorted(j['plans'],key=lambda p:p['image_debut']);s.chocs=sorted(j.get('chocs',[]),key=lambda h:h['t']);s.st=[]
         for r in j.get('repliques',[]):
             G=r.get('groupes') or FX.decoupe(r['texte'],r['debut'],r['fin']);s.st+=[(g,a,b,r['perso']) for g,a,b in G]
         s.st.sort(key=lambda g:g[1]);s.st=[(g,a,max(b,min(b+.14,(s.st[i+1][1] if i+1<len(s.st) else s.duree))),p) for i,(g,a,b,p) in enumerate(s.st)]   # reste un instant après la voix
@@ -55,24 +64,31 @@ def _temps(c,p):
         if t0 is None:return None
     de=p.get('de',0.);a=p.get('a');t=c.t-t0   # tolérance d'une demi-image
     if t<de-.02 or (a is not None and t>=a-.02):return None
-    fin=a if a is not None else c.plan['fin']-t0;c.p=min(1.,max(0.,(t-de)/max(1e-3,fin-de)));return max(0.,t-de)
-def _force(c,p,d=1.):k=p.get('k',d);return k[0]+(k[1]-k[0])*c.p if isinstance(k,(tuple,list)) else k
-_autres=lambda p,*n:{k:v for k,v in p.items() if k not in ('de','a','choc','rang','k','fin','suite','tenue','duree','apres')+n}
+    fin=a if a is not None else c.plan['fin']-t0;c.p=min(1.,max(0.,(t-de+.5/IPS if 'monte' in p else t-de)/max(1e-3,p.get('monte',fin-de))));return max(0.,t-de)
+def _force(c,p,d=1.):k=p.get('k',d);q=1-(1-c.p)**p.get('chute',1);return k[0]+(k[1]-k[0])*q if isinstance(k,(tuple,list)) else k
+def choc_force(c,nom,n):f=c.chocs.get(nom,0.);return f.get(n,f.get(0,0.)) if isinstance(f,dict) else f
+_autres=lambda p,*n:{k:v for k,v in p.items() if k not in ('de','a','choc','rang','k','fin','suite','tenue','duree','apres','monte','chute','flux','queue')+n}
 def brut(c,i):
-    """Image 3D n° i agrandie en 1080x1920 (la plus proche avant elle si elle manque)."""
-    for j in range(i,max(-1,i-IPS*4),-1):
+    """Image 3D n° i agrandie en 1080x1920 (la plus proche du même plan si elle manque)."""
+    for j in [*range(i,max(-1,i-IPS*4),-1),*range(i+1,min(c.plan['image_fin'],i+IPS*4))]:
         f=f'{c.A.brut}/{j:04d}.png'
         if j>=c.plan['image_debut'] and os.path.exists(f):
             try:x=FX.lis(f)
             except Exception:c.soucis.append(f'image brute {j} illisible');continue
-            if j<i:c.soucis.append(f'image brute {i} absente, {j} utilisée')
+            if j!=i:c.soucis.append(f'image brute {i} absente, {j} utilisée')
             if x[::8,::8].max()<.03 and c.plan['plan'] not in c.sombre:c.soucis.append(f'image brute {j} noire')
             return FX.agrandit(x)
     c.soucis.append(f'image brute {i} absente, rien à mettre');return np.zeros((H,W,3),F4)
 def masque(c,i):
     f=f'{c.A.brut}/../m/{i:04d}.png';return np.asarray(Image.open(f).convert('L'),F4)/255 if os.path.exists(f) else None
-@functools.lru_cache(1)
-def _yeux(f):return json.load(open(f)) if os.path.exists(f) else {}
+def prepare_yeux(c):
+    """Positions des yeux écrites par le rendu : BRUT/../y/0000.json ([[x,y],[x,y]] par image) ou BRUT/../yeux.json ; lissées sur 3 images. Sans elles : pas de traînée."""
+    d=f'{c.A.brut}/../';Y=json.load(open(d+'yeux.json')) if os.path.exists(d+'yeux.json') else {}
+    if os.path.isdir(d+'y'):Y.update({q[:-5]:json.load(open(d+'y/'+q)) for q in os.listdir(d+'y') if q.endswith('.json')})
+    Y={int(k):np.array(v,float) for k,v in Y.items() if v};c.yeux={i:np.mean([Y[j] for j in (i-1,i,i+1) if j in Y and np.abs(Y[j]-Y[i]).max()<80],0).round(1).tolist() for i in Y}
+def traine(c,p,i):
+    """Points de la traînée à l'image i. flux : ce que le vent emporte, en pixels par image."""
+    fx,fy=p.get('flux',(0,0));L=[(j,c.yeux[j]) for j in range(max(c.plan['image_debut'],i-p.get('queue',11)),i+1) if j in c.yeux];return [[[a+fx*(i-j),b+fy*(i-j)] for a,b in q] for j,q in L] if L and L[-1][0]==i else []
 def compose(c,i):
     """Calcule l'image finale n° i."""
     c.i=i;c.t=i/IPS;c.plan=c.M.plan(i);n=c.plan['plan'];E=c.E.get(n,[]);imp=None;src=i
@@ -91,14 +107,15 @@ def compose(c,i):
             if nom=='aura':
                 m=masque(c,i);x=FX.aura(x,m,c.t,_force(c,p)*p.get('force',1.),**_autres(p,'force')) if m is not None else x
             elif nom=='yeux':
-                Y=_yeux(f'{c.A.brut}/../yeux.json');P=[Y[str(j)] for j in range(max(c.plan['image_debut'],i-p.get('queue',11)),i+1) if str(j) in Y];x=FX.yeux_trainee(x,P,c.t,_force(c,p)) if len(P)>1 else x
+                P=traine(c,p,i);x=FX.yeux_trainee(x,P,c.t,_force(c,p)) if len(P)>1 else x
+            elif nom=='statues':x=FX.yeux_statues(x,_force(c,p),masque(c,i),c.t)
             elif nom=='cendres':x=FX.cendres2d(x,c.t,**_autres(p))
             elif nom=='lignes':x=FX.lignes_vitesse(x,k=_force(c,p),graine=i//2,**_autres(p))
             elif nom=='zoom':x=FX.flou_zoom(x,p.get('centre',(W/2,H/2)),_force(c,p),p.get('net',.16))
             elif nom=='file':x=FX.flou_direction(x,p.get('angle',0.),_force(c,p,.5),masque(c,i) if p.get('suivi') else None)
-    if n not in c.sans:x=FX.etalonne(x,i)
+    if n not in c.sans:x=FX.etalonne(x,i,**({} if imp else c.ton.get(n,{})))   # les dessins d'impact partent de l'image claire : le sujet y est une silhouette
     if imp:
-        p,j,e=imp;x=FX.impact(x,p.get('n',5),p.get('centre',(W/2,H*.47)),p.get('graine',n),seul=j)
+        p,j,e=imp;x=FX.impact(x,p.get('n',5),p.get('centre',(W/2,H*.47)),p.get('graine',n),seul=j,decor=p.get('decor',.3),gros=p.get('gros',0.))
         if e>0:x=x*math.exp(-e*5.5)+.0035
     for nom,p in E:
         t=_temps(c,p)
@@ -108,7 +125,8 @@ def compose(c,i):
         elif imp:continue
         elif nom=='lame':x=FX.trait_de_lame(x,p['p0'],p['p1'],min(1.,(t+1/IPS)/p.get('duree',1.15)))
         elif nom=='aberration':x=FX.aberration(x,_force(c,p),p.get('centre'))
-    sec=[(c.t-h['t'],c.chocs[h['nom']]) for h in c.M.chocs if h['nom'] in c.chocs and h.get('plan',n)==n and -.02<=c.t-h['t']<.6]
+        elif nom=='lueur':x=FX.lueur(x,_force(c,p),p.get('centre',(W/2,H*.45)),t)
+    sec=[(c.t-h['t'],choc_force(c,h['nom'],n)) for h in c.M.chocs if choc_force(c,h['nom'],n)>0 and h.get('plan',n)==n and -.02<=c.t-h['t']<.6]
     if sec and not (imp and imp[2]>0):x=FX.secousse(x,max(0.,sec[-1][0]),sec[-1][1],graine=h_(c,sec[-1][0]),file=not imp)
     for nom,p in E:   # ce qui ne doit pas trembler
         t=_temps(c,p)
@@ -136,7 +154,7 @@ def _prepare(E):   # « a » de 'grave' = fin de l'écriture ; le texte reste en
 def empreinte(c,i):
     """Résumé de tout ce qui fabrique l'image i : s'il change, l'image est refaite."""
     p=c.M.plan(i);n=p['plan'];t=i/IPS;st=lambda f:(os.stat(f).st_size,int(os.stat(f).st_mtime)) if os.path.exists(f) else None;noms={k for k,_ in c.E.get(n,[])}
-    d=[i-p['image_debut'],p['image_fin']-p['image_debut'],repr(c.E.get(n)),[(round(h['t']-t,3),h['nom'],c.chocs.get(h['nom'])) for h in c.M.chocs if h.get('plan',n)==n or h['nom']=='coupe_noir'],[(g,round(a-t,3),q) for g,a,b,q in c.M.st if a-.02<=t<b-.02],st(f'{c.A.brut}/{i:04d}.png'),st(f'{c.A.brut}/../m/{i:04d}.png') if noms&{'aura','file'} else 0,st(f'{c.A.brut}/../yeux.json') if 'yeux' in noms else 0];return c.code+':'+hashlib.md5(repr(d).encode()).hexdigest()
+    d=[i-p['image_debut'],p['image_fin']-p['image_debut'],repr(c.E.get(n)),repr(c.ton.get(n)),[(round(h['t']-t,3),h['nom'],choc_force(c,h['nom'],n)) for h in c.M.chocs if h.get('plan',n)==n or h['nom']=='coupe_noir'],[(g,round(a-t,3),q) for g,a,b,q in c.M.st if a-.02<=t<b-.02],st(f'{c.A.brut}/{i:04d}.png'),st(f'{c.A.brut}/../m/{i:04d}.png') if noms&{'aura','file','statues'} else 0,[c.yeux.get(j) for j in range(i-11,i+1)] if 'yeux' in noms else 0];return c.code+':'+hashlib.md5(repr(d).encode()).hexdigest()
 def deja(f,e):
     try:
         with Image.open(f) as m:k=m.info.get('comment',b'').decode();return m.size==(W,H) and (k==e or C.A.garde and k.split(':')[-1]==e.split(':')[-1])
@@ -196,13 +214,15 @@ def encode(c,son,sortie):
 def lance(a=None):
     global C
     P=argparse.ArgumentParser();P.add_argument('brut');P.add_argument('sortie');P.add_argument('--travail');P.add_argument('--duree',type=float,default=1e9);P.add_argument('--plans');P.add_argument('--images');P.add_argument('--controle',action='store_true');P.add_argument('--strict',action='store_true');P.add_argument('--effets');P.add_argument('--son',default=D+'son/ep1.wav');P.add_argument('--minutage',default=D+'son/minutage.json');P.add_argument('--garde',action='store_true');P.add_argument('--coeurs',type=int,default=4)
-    A=P.parse_args(a);c=Ctx();c.A=A;c.M=Minutage(A.minutage);g=dict(EFFETS=EFFETS,CHOCS=CHOCS,SANS_IMAGE=SANS_IMAGE,SOMBRE=SOMBRE)
+    A=P.parse_args(a);c=Ctx();c.A=A;c.M=Minutage(A.minutage);g=dict(EFFETS=EFFETS,CHOCS=CHOCS,TON=TON,SANS_IMAGE=SANS_IMAGE,SOMBRE=SOMBRE)
     if A.effets:z={};exec(compile(open(A.effets).read(),A.effets,'exec'),z);g.update({k:z[k] for k in g if k in z})
-    c.E,c.chocs,c.sans,c.sombre=_prepare(g['EFFETS']),g['CHOCS'],g['SANS_IMAGE'],g['SOMBRE'];c.T=A.travail or os.path.splitext(os.path.abspath(A.sortie))[0]+'-images';os.makedirs(c.T,exist_ok=True)
+    c.ton=g['TON'];c.E,c.chocs,c.sans,c.sombre=_prepare(g['EFFETS']),g['CHOCS'],g['SANS_IMAGE'],g['SOMBRE'];c.T=A.travail or os.path.splitext(os.path.abspath(A.sortie))[0]+'-images';os.makedirs(c.T,exist_ok=True)
     c.code=hashlib.md5(open(D+'effets.py','rb').read()+str(compose.__code__.co_code).encode()).hexdigest()[:12];C=c;tout=range(c.M.n)
-    M,X,Z=controle_brut(c);print(f'{c.M.n} images ({c.M.duree:.2f} s). Brutes : {len(M)} manquantes, {len(X)} abîmées, tailles {[k for k in Z]}')
+    prepare_yeux(c);M,X,Z=controle_brut(c);print(f'{c.M.n} images ({c.M.duree:.2f} s). Brutes : {len(M)} manquantes, {len(X)} abîmées, tailles {[k for k in Z]}')
     for t,L in(('manquantes',M),('ABÎMÉES',X)):
-        if L:print('  ',t,':',suite(L),'-> remplacées par la précédente')
+        if L:print('  ',t,':',suite(L),'-> remplacées par la plus proche du plan')
+    v=sorted({n for n,L in c.E.items() if any(q=='yeux' for q,_ in L) and not any(c.M.plan(i)['plan']==n for i in c.yeux)}&{c.M.plan(i)['plan'] for i in range(c.M.n)})
+    if v:print('  pas de position des yeux (dossier y) pour les plans',v,'-> pas de traînée')
     if A.strict and (M or X):sys.exit('Arrêt : images brutes à refaire.')
     if A.images:ids=[int(i) for i in A.images.split(',')]
     elif A.plans:q={int(i) for i in A.plans.split(',')};ids=[i for i in tout if c.M.plan(i)['plan'] in q]

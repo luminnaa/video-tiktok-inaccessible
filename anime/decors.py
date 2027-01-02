@@ -168,15 +168,15 @@ class Formule:
         s.L.new(s.v('MULTIPLY',v,(ech,)*3) if ech!=1 else v,t.inputs[0]);return t.outputs
     def val(s,nom,x):n=s.N.new('ShaderNodeValue');n.name=n.label=nom;n.outputs[0].default_value=x;return n.outputs[0]
 def brume(nom,couleur,densite,bas=1.5,hbas=4.,plafond=.95,halos=()):
-    """Brume sans volume, calculée dans les matières : aucun bruit, presque gratuite. halos : (nom, position, couleur, force, rayon mini, aplatissement vertical) = lumière diffusée par la brume autour d'une source."""
+    """Brume sans volume, calculée dans les matières : aucun bruit, presque gratuite. halos : (nom, position, couleur, force, rayon mini, aplatissement vertical[, portée en m]) = lumière diffusée par la brume autour d'une source."""
     g=bpy.data.node_groups.new(nom,'ShaderNodeTree')
     for io in('INPUT','OUTPUT'):g.interface.new_socket('Shader',in_out=io,socket_type='NodeSocketShader')
     N,L=g.nodes,g.links;F=Formule(N,L);e=N.new('NodeGroupInput');s=N.new('NodeGroupOutput');lp=N.new('ShaderNodeLightPath').outputs;ge=N.new('ShaderNodeNewGeometry').outputs;P=ge['Position'];T=lp['Ray Length'];O=F.v('ADD',P,F.v('SCALE',ge['Incoming'],k=T));vu=F.m('MAXIMUM',lp['Is Camera Ray'],lp['Is Glossy Ray'])
     zm=F.m('MULTIPLY',F.m('ADD',F.xyz(P)[2],F.xyz(O)[2]),-.5/hbas);k=F.m('MULTIPLY',F.val('densite',densite),F.m('ADD',1.,F.m('MULTIPLY',F.m('MINIMUM',F.m('EXPONENT',zm),1.3),bas)));f=F.m('MULTIPLY',F.m('MINIMUM',F.m('SUBTRACT',1.,F.m('EXPONENT',F.m('MULTIPLY',F.m('MULTIPLY',k,T),-1.))),plafond),vu)
     em=N.new('ShaderNodeEmission');em.name='couleur';em.inputs[0].default_value=(*couleur,1);mx=N.new('ShaderNodeMixShader');L.new(f,mx.inputs[0]);L.new(e.outputs[0],mx.inputs[1]);L.new(em.outputs[0],mx.inputs[2]);r=mx.outputs[0]
-    for n,pos,c,fo,rm,ap in halos:   # somme exacte de la lumière diffusée le long du rayon par une source ponctuelle (étirée en hauteur)
+    for n,pos,c,fo,rm,ap,*po in halos:   # somme exacte de la lumière diffusée le long du rayon par une source ponctuelle (étirée en hauteur)
         ec=(1,1,ap);co=N.new('ShaderNodeCombineXYZ');co.name=n+'.pos';[setattr(co.inputs[i],'default_value',pos[i]) for i in range(3)];o=F.v('MULTIPLY',F.v('SUBTRACT',co.outputs[0],O),ec);p=F.v('MULTIPLY',F.v('SUBTRACT',P,O),ec);t=F.v('LENGTH',p);b=F.m('DIVIDE',F.v('DOT_PRODUCT',o,p),t);h=F.m('SQRT',F.m('ADD',F.m('MAXIMUM',F.m('SUBTRACT',F.v('DOT_PRODUCT',o,o),F.m('MULTIPLY',b,b)),0.),rm*rm));i=F.m('DIVIDE',F.m('ADD',F.m('ARCTANGENT',F.m('DIVIDE',F.m('SUBTRACT',t,b),h)),F.m('ARCTANGENT',F.m('DIVIDE',b,h))),h)
-        w=N.new('ShaderNodeEmission');w.inputs[0].default_value=(*c,1);L.new(F.m('MULTIPLY',F.m('MULTIPLY',i,F.val(n,fo)),vu),w.inputs[1]);a=N.new('ShaderNodeAddShader');L.new(r,a.inputs[0]);L.new(w.outputs[0],a.inputs[1]);r=a.outputs[0]
+        w=N.new('ShaderNodeEmission');w.inputs[0].default_value=(*c,1);i=F.m('MULTIPLY',i,F.rampe(h,po[0],0.)) if po else i;L.new(F.m('MULTIPLY',F.m('MULTIPLY',i,F.val(n,fo)),vu),w.inputs[1]);a=N.new('ShaderNodeAddShader');L.new(r,a.inputs[0]);L.new(w.outputs[0],a.inputs[1]);r=a.outputs[0]
     L.new(r,s.inputs[0]);return g
 def embrume(m,g):   # ajoute la brume à n'importe quelle matière (aussi celles des personnages)
     if not m or not m.use_nodes or any(n.type=='GROUP' and n.node_tree and n.node_tree.name.startswith('brume') for n in m.node_tree.nodes):return m
@@ -191,7 +191,7 @@ def m_pierre(nom,tex='pierre',ech=.3,teinte=(.42,.44,.48),force=1.,dist=.03,cend
     if frise:fr=F.tex('frise.jpg',c,frise,False)[0];n=relief(N,L,b,fr,1.,.10,n);q=F.mel(1.,q,F.vec(*[F.rampe(fr,.0,.7,.55,1.15)]*3),'MULTIPLY')
     if cendre:k=F.rampe(F.m('ADD',F.xyz(N.new('ShaderNodeNewGeometry').outputs['Normal'])[2],F.m('MULTIPLY',F.m('SUBTRACT',ta,.5),.9)),.95-cendre*.55,1.05-cendre*.25);q=F.mel(k,q,(.20,.205,.215));L.new(F.m('ADD',F.m('MULTIPLY',k,.1),rugueux),b.inputs['Roughness'])
     L.new(q,b.inputs['Base Color']);return m
-def m_cendre(nom='cendre',c=(.115,.119,.127)):
+def m_cendre(nom='cendre',c=(.070,.073,.080)):
     m,N,L,b=mat(nom,Roughness=.97,Specular_IOR_Level=.1);F=Formule(N,L);p=F.coord();a=F.tex('pierre-h.jpg',p,.35,False)[0];d=F.tex('pierre-h.jpg',p,1.7,False)[0];L.new(F.mel(F.rampe(a,.3,.7),tuple(x*.45 for x in c),tuple(x*1.25 for x in c)),b.inputs['Base Color']);n=relief(N,L,b,a,.6,.06);relief(N,L,b,d,.7,.012,n);return m
 def m_carte(nom,couleur,force,f_alpha,additif=True):   # carte transparente qui émet un peu : f_alpha(F,uv) donne l'opacité
     m,N,L,b=mat(nom);o=next(n for n in N if n.type=='OUTPUT_MATERIAL');N.remove(b);F=Formule(N,L);a=f_alpha(F,F.coord('UV'));e=N.new('ShaderNodeEmission');e.inputs[0].default_value=(*couleur,1);t=N.new('ShaderNodeBsdfTransparent');fo=F.val('force',force);vue=N.new('ShaderNodeLightPath').outputs['Is Camera Ray']
@@ -290,8 +290,8 @@ def salle(porte=0.,feux=1.,ruine=7,sieges=True):
     """Salle immense sous la Faille. x=0 : allée ; porte en y=-30, trône en y=+25. porte : 0 fermée … 1 ouverte (les battants s'ouvrent vers l'extérieur, la lumière de la Faille entre). feux : force des braises des vasques.
     Renvoie un Decor : .trone .trone_pied .devant_trone .statues .porte(dict) .vasques ; .regle_porte(k) ; groupes : sol, gradins, piliers, gardiens, murs, voutes, fond, porte, trone, bas_cotes, gravats, chaines, bannieres, rais, nappes, lumieres, ciel."""
     fabrique_textures();d=Decor('salle');g=np.random.default_rng(ruine)
-    d.brume=br=brume('brume salle',(.074,.089,.112),.0125,1.1,5.,.93,(('fenetre',(0,33,16),(.66,.79,1.),.9,2.2,.8),('seuil',(0,-35,4),BRAISE,0.,1.,.45)))
-    MUR=embrume(m_pierre('mur','mur',.25,(.44,.46,.50),1.,.05,.35,macro=.045),br);PI=embrume(m_pierre('pilier','pierre',.42,(.46,.475,.50),1.,.035,.5),br);DA=embrume(m_pierre('dalle','pierre',.37,(.22,.23,.25),1.,.022,.15,macro=.09,rugueux=.46),br);NOIRE=embrume(m_pierre('basalte','pierre',.5,(.20,.205,.22),1.,.03,.42,rugueux=.55),br);FR=embrume(m_pierre('frise','pierre',.42,(.44,.455,.48),.8,.03,.4,frise=.27),br);CE=embrume(m_cendre(),br)
+    d.brume=br=brume('brume salle',(.026,.034,.048),.0125,1.1,5.,.93,(('fenetre',(0,33,16),(.60,.76,1.),.36,2.0,.8),('seuil',(0,-34,3),BRAISE,0.,.6,.5,5.)))
+    MUR=embrume(m_pierre('mur','mur',.25,(.44,.46,.50),1.,.05,.35,macro=.045),br);PI=embrume(m_pierre('pilier','pierre',.42,(.46,.475,.50),1.,.035,.5),br);DA=embrume(m_pierre('dalle','pierre',.37,(.17,.18,.20),1.,.022,.15,macro=.09,rugueux=.46),br);NOIRE=embrume(m_pierre('basalte','pierre',.5,(.20,.205,.22),1.,.03,.42,rugueux=.55),br);FR=embrume(m_pierre('frise','pierre',.42,(.44,.455,.48),.8,.03,.4,frise=.27),br);CE=embrume(m_cendre(),br)
     m,N,L,b=mat('fer',Base_Color=(.05,.045,.042),Metallic=.85,Roughness=.62);F=Formule(N,L);L.new(F.mel(F.rampe(F.tex('pierre-h.jpg',F.coord(),.9,False)[0],.4,.7),(.055,.052,.05),(.11,.060,.035)),b.inputs['Base Color']);FER=embrume(m,br)
     POLI=m_pierre('basalte poli','pierre',.5,(.17,.175,.19),.7,.014,.10,macro=.09,rugueux=.3);N,L=POLI.node_tree.nodes,POLI.node_tree.links;b=N['Principled BSDF'];F=Formule(N,L);a=F.tex('pierre-h.jpg',F.coord(),.17,False)[0];L.new(F.rampe(a,.25,.75,.13,.50),b.inputs['Roughness']);b.inputs['Specular IOR Level'].default_value=.6;POLI=embrume(POLI,br)
     TY=[]
@@ -434,9 +434,9 @@ def salle(porte=0.,feux=1.,ruine=7,sieges=True):
             for q_ in(o,o2,o3):q_.location=(s*W,yd,0)
     d.porte=dict(y=yd+.24,poings=(Vector((-.28,yd+.26,1.42)),Vector((.28,yd+.26,1.42))),face=Vector((0,yd+.75,0)),cap=0.,fente=Vector((0,yd,1.6)),hauteur=P0+HP,largeur=2*W,anneaux=[Vector((s*.62,yd+.34,1.5)) for s in(-1,1)])
     with d.groupe('ciel'):
-        m,N,L,b=mat('ciel',Base_Color=(0,0,0));F=Formule(N,L);dr=F.v('NORMALIZE',N.new('ShaderNodeNewGeometry').outputs['Position']);z=F.xyz(dr)[2];n=F.bruit(F.v('MULTIPLY',dr,(1,1,2.2)),2.6,5.,.6,dist=.4);L.new(F.mel(F.m('MULTIPLY',F.rampe(n,.35,.72),F.rampe(z,-.1,.5,1.,.75)),(.10,.15,.23),(.52,.66,.86)),b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=1.1
+        m,N,L,b=mat('ciel',Base_Color=(0,0,0));F=Formule(N,L);dr=F.v('NORMALIZE',N.new('ShaderNodeNewGeometry').outputs['Position']);z=F.xyz(dr)[2];n=F.bruit(F.v('MULTIPLY',dr,(1,1,2.2)),2.6,5.,.6,dist=.4);L.new(F.mel(F.m('MULTIPLY',F.rampe(n,.35,.72),F.rampe(z,-.1,.5,1.,.75)),(.10,.15,.23),(.52,.66,.86)),b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=.62
         V,F_=revolution(np.array([[90*math.cos(t)]*32 for t in np.linspace(-.35,1.5,14)]),[90*math.sin(t) for t in np.linspace(-.35,1.5,14)],32);o=objet('ciel',V,F_,m,True,None);o.visible_shadow=o.visible_diffuse=o.visible_glossy=False
-        m,N,L,b=mat('seuil',Base_Color=(0,0,0));F=Formule(N,L);p=F.coord('UV');x,y,_=F.xyz(p);n=F.bruit(F.v('MULTIPLY',p,(5,1.2,1)),2.,4.,.6);L.new(F.mel(F.rampe(F.m('ADD',F.m('ABSOLUTE',F.m('SUBTRACT',x,.5)),F.m('MULTIPLY',F.m('SUBTRACT',n,.5),.35)),.03,.36),(1.,.62,.24),(.9,.16,.02)),b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=0;d._seuil=m;carte('seuil',[(-7,-41,-1),(7,-41,-1),(7,-41,16),(-7,-41,16)],m)
+        m,N,L,b=mat('seuil',Base_Color=(0,0,0));F=Formule(N,L);p=F.coord('UV');x,y,_=F.xyz(p);n=F.bruit(F.v('MULTIPLY',p,(5,1.2,1)),2.,4.,.6);n2=F.bruit(F.v('MULTIPLY',p,(34.,5.5,1)),1.3,6.,.62,dist=1.3);ch=F.m('MULTIPLY',F.m('ADD',F.m('MULTIPLY',F.rampe(n,.32,.68),.55),F.m('MULTIPLY',F.rampe(n2,.34,.68),.60)),F.rampe(F.m('ABSOLUTE',F.m('SUBTRACT',x,.5)),.62,.02,.45,1.));L.new(F.mel(F.rampe(ch,.62,1.15),F.mel(F.rampe(ch,.08,.62),(.30,.016,.002),(1.,.20,.022)),(1.,.44,.10)),b.inputs['Emission Color']);L.new(F.m('MULTIPLY',F.m('ADD',.12,F.m('POWER',ch,1.6)),F.val('force',0.)),b.inputs['Emission Strength']);d._seuil=m;carte('seuil',[(-7,-41,-1),(7,-41,-1),(7,-41,16),(-7,-41,16)],m)
     # — gravats, tambours tombés, chaînes, bannières
     with d.groupe('gravats'):
         pts=[]
@@ -479,32 +479,32 @@ def salle(porte=0.,feux=1.,ruine=7,sieges=True):
     # — rais de lumière et nappes
     with d.groupe('rais'):
         def al(F,uv):x,y,_=F.xyz(uv);n=F.bruit(F.vec(F.m('MULTIPLY',x,7.),F.m('MULTIPLY',y,.5),N_:=0.) if 0 else F.v('MULTIPLY',uv,(6.,.55,1.)),1.6,3.,.6);p=F.m('MULTIPLY',F.rampe(x,0.,.42),F.rampe(x,1.,.58));return F.m('MULTIPLY',F.m('MULTIPLY',F.m('POWER',p,1.4),F.rampe(n,.28,.72,.25,1.)),F.m('MULTIPLY',F.rampe(y,0.,.45),F.rampe(y,1.,.93)))
-        RA=m_carte('rai',(.72,.85,1.),.26,al);d._rai=RA
+        RA=m_carte('rai',(.68,.83,1.),.19,al);d._rai=RA
         for k in ouvertes[1]:o=carte('rai',[(-1.35,-24.5,0),(1.35,-24.5,0),(1.35,.4,0),(-1.35,.4,0)],RA);o.location=(XP,YP+3+6*k,17.6);_FACE.append((o,SOLEIL))
         for k,w in((4,2.5),(5,1.9)):o=carte('rai',[(-w,-27.,0),(w,-27.,0),(w,.4,0),(-w,.4,0)],RA);o.location=(1.,YP+3+6*k,24.);_FACE.append((o,SOLEIL))
     with d.groupe('nappes'):
         def al(F,uv):x,y,_=F.xyz(uv);f=F.tex('fumee.jpg',F.v('ADD',F.v('MULTIPLY',uv,(1.15,.55,1)),F.vec(F.val('temps',0.),0.,0.)),1.,False,False)[0];return F.m('MULTIPLY',F.m('MULTIPLY',F.rampe(f,.15,.95),F.rampe(y,.0,.10)),F.m('MULTIPLY',F.rampe(y,1.,.12),.55))
         d._nappes=[]
-        for k,(y,h,c,f) in enumerate(((-9.,4.,(.15,.18,.23),.45),(5.,5.,(.22,.27,.35),.5),(27.9,7.5,(.50,.62,.80),.75))):NA=m_carte(f'nappe{k}',c,1.,lambda F,uv,f=f:F.m('MULTIPLY',al(F,uv),f),False);carte('nappe',[(-11,y,-.1),(11,y,-.1),(11,y,h),(-11,y,h)],NA);d._nappes.append(NA)
-        NA=m_carte('nappe cote',(.30,.36,.45),1.,lambda F,uv:F.m('MULTIPLY',al(F,F.v('MULTIPLY',uv,(1.,1.,1.))) if 0 else F.m('MULTIPLY',F.rampe(F.tex('fumee.jpg',F.v('ADD',F.v('MULTIPLY',uv,(4.5,.8,1)),F.vec(F.val('temps',0.),0.,0.)),1.,False,False)[0],-.2,.9,.35,1.),F.rampe(F.xyz(uv)[1],1.,.25)),.80),False);d._nappes.append(NA)
+        for k,(y,h,c,f) in enumerate(((-9.,4.,(.050,.064,.088),.45),(5.,5.,(.075,.097,.135),.5),(27.9,7.5,(.15,.20,.28),.75))):NA=m_carte(f'nappe{k}',c,1.,lambda F,uv,f=f:F.m('MULTIPLY',al(F,uv),f),False);carte('nappe',[(-11,y,-.1),(11,y,-.1),(11,y,h),(-11,y,h)],NA);d._nappes.append(NA)
+        NA=m_carte('nappe cote',(.088,.115,.160),1.,lambda F,uv:F.m('MULTIPLY',al(F,F.v('MULTIPLY',uv,(1.,1.,1.))) if 0 else F.m('MULTIPLY',F.rampe(F.tex('fumee.jpg',F.v('ADD',F.v('MULTIPLY',uv,(4.5,.8,1)),F.vec(F.val('temps',0.),0.,0.)),1.,False,False)[0],-.2,.9,.35,1.),F.rampe(F.xyz(uv)[1],1.,.25)),.80),False);d._nappes.append(NA)
         for s in(-1,1):carte('nappe cote',[(s*9.9,YP,-.1),(s*9.9,YT,-.1),(s*9.9,YT,11.5),(s*9.9,YP,11.5)],NA)
     # — lumières
     with d.groupe('lumieres'):
-        l=bpy.data.lights.new('lune','SUN');l.energy=19.;l.angle=.022;l.color=(.80,.89,1.);o=bpy.data.objects.new('lune',l);bpy.context.scene.collection.objects.link(o);o.rotation_euler=SOLEIL.to_track_quat('-Z','Y').to_euler();d.lune=o
-        d.contre=aire((0,29.2,16.),(0,2,2.5),8,11,(.74,.85,1.),7000);d.cote=aire((6.7,-2,18.5),(-5.2,-4.5,3.5),44,4,(.70,.82,1.),6000);d.cote.data.spread=1.9;d.rasante=aire((-6.2,-24.5,13.5),(1.2,-30.6,5.),2.2,2.2,(.76,.86,1.),900);d.rasante.data.spread=.9;d.zenith=aire((0,-2,24.3),(0,-2,0),7,34,(.60,.72,.92),1200);d.contours=[aire((s*10.9,-1,6.2),(0,-1,2.2),56,5,(.72,.84,1.),2600) for s in(-1,1)];d._lseuil=aire((0,-34.,5.),(0,0,2.6),6,10,(1.,.40,.10),0);d._lvasques=[]
+        l=bpy.data.lights.new('lune','SUN');l.energy=15.;l.angle=.022;l.color=(.80,.89,1.);o=bpy.data.objects.new('lune',l);bpy.context.scene.collection.objects.link(o);o.rotation_euler=SOLEIL.to_track_quat('-Z','Y').to_euler();d.lune=o
+        d.contre=aire((0,29.2,16.),(0,2,2.5),8,11,(.70,.83,1.),2600);d.cote=aire((6.7,-2,18.5),(-5.2,-4.5,3.5),44,4,(.66,.80,1.),2900);d.cote.data.spread=1.9;d.rasante=aire((-6.2,-24.5,13.5),(1.2,-30.6,5.),2.2,2.2,(.74,.85,1.),620);d.rasante.data.spread=.9;d.zenith=aire((0,-2,24.3),(0,-2,0),7,34,(.56,.70,.94),320);d.contours=[aire((s*10.9,-1,6.2),(0,-1,2.2),56,5,(.68,.82,1.),1000) for s in(-1,1)];d._lseuil=aire((0,-34.2,3.6),(0,-20.5,-.6),4.6,4.6,(1.,.27,.045),0);d._lseuil.data.spread=.62;d._lvasques=[]
         for p in d.vasques:l=bpy.data.lights.new('vasque','POINT');l.shadow_soft_size=.25;l.color=(1.,.36,.09);l.energy=0;o=bpy.data.objects.new('vasque',l);bpy.context.scene.collection.objects.link(o);o.location=p+Vector((0,0,1.75));d._lvasques.append(l)
-        fond((.040,.052,.072),.8)
+        fond((.040,.054,.080),.42)
     def regle_porte(k,force=1.):   # 0 fermée … 1 ouverte ; la lumière orange suit
         for s,obs in d._battants:
             for o in obs:o.rotation_euler[2]=s*k*1.72
-        e=min(1,k*6)*force;d._lseuil.data.energy=5200*e;d._lseuil.hide_render=e==0;d._seuil.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=5.*e;d.halo('seuil',.55*min(1,k*1.6)*force)
+        e=min(1,k*6)*force;d._lseuil.data.energy=430*e;d._lseuil.hide_render=e==0;d._seuil.node_tree.nodes['force'].outputs[0].default_value=1.5*min(1.2,e);d.halo('seuil',.05*min(1,k*1.6)*force)
     def regle_feux(f):
         d._feux=f
-        for l in d._lvasques:l.energy=150*f
+        for l in d._lvasques:l.energy=130*f
         d._braises.node_tree.nodes['force'].outputs[0].default_value=7*f;d._flamme.node_tree.nodes['force'].outputs[0].default_value=5*f;d._lueurs.node_tree.nodes['force'].outputs[0].default_value=.16*f
     def derive(t):   # les nappes de brume glissent, les flammes vacillent
         d._flamme.node_tree.nodes['temps'].outputs[0].default_value=t
-        for k,l in enumerate(d._lvasques):l.energy=150*d._feux*(1+.14*math.sin(t*9.1+k*2.3)*math.sin(t*3.7+k))
+        for k,l in enumerate(d._lvasques):l.energy=130*d._feux*(1+.14*math.sin(t*9.1+k*2.3)*math.sin(t*3.7+k))
         for k,m in enumerate(d._nappes):m.node_tree.nodes['temps'].outputs[0].default_value=t*(.010+.004*k)*(-1)**k
     d.regle_porte,d.regle_feux,d.derive=regle_porte,regle_feux,derive;regle_porte(porte);regle_feux(feux)
     return d
@@ -634,7 +634,7 @@ def faille(t,ouverture=1.,pos=None,h=15.,nom='faille'):
         for k in range(NP):
             nu=7;V=np.zeros((2*nz*nu,3));I=np.arange(nz*nu).reshape(nz,nu);q=np.stack([I[:-1,:-1],I[:-1,1:],I[1:,1:],I[1:,:-1]],-1).reshape(-1,4);F_=np.concatenate([q,q+nz*nu]);o=objet('faille peau',V,F_,peau(k),True,None);uv=np.tile(np.stack([np.tile(np.linspace(0,1,nu),nz),np.repeat(s,nu)],1),(2,1));uv[nz*nu:,1]+=3.3;l=o.data.uv_layers.new();l.data.foreach_set('uv',uv[F_.ravel()].astype('f4').ravel());E['o'].append(o)
         m,N,L,b=mat('coeur',Base_Color=(0,0,0));F=Formule(N,L);x,y,_=F.xyz(F.coord('UV'));te=F.val('temps',0.);xa=F.m('ABSOLUTE',x);n=F.bruit(F.vec(F.m('MULTIPLY',x,1.1),F.m('SUBTRACT',F.m('MULTIPLY',y,5.2),te),F.m('MULTIPLY',te,.4)),1.5,6.,.60,dist=1.1);n2=F.bruit(F.vec(F.m('MULTIPLY',x,2.6),F.m('SUBTRACT',F.m('MULTIPLY',y,1.6),F.m('MULTIPLY',te,1.3)),7.),2.1,4.,.6);ch=F.m('ADD',F.m('MULTIPLY',F.rampe(n,.30,.72),.75),F.m('MULTIPLY',F.rampe(F.m('ADD',xa,F.m('MULTIPLY',F.m('SUBTRACT',n2,.5),1.1)),.62,.02),.62));co=F.mel(F.rampe(ch,.05,.60),(.55,.05,.006),(1.,.30,.05));co=F.mel(F.rampe(ch,.55,1.25),co,(1.,.66,.30));L.new(co,b.inputs['Emission Color']);L.new(F.m('MULTIPLY',F.m('ADD',.10,F.m('POWER',ch,1.9)),F.val('force',6.)),b.inputs['Emission Strength']);E['coeur']=m;I=np.arange(nz*3).reshape(nz,3);F_=np.stack([I[:-1,:-1],I[:-1,1:],I[1:,1:],I[1:,:-1]],-1).reshape(-1,4);o=objet('faille coeur',np.zeros((nz*3,3)),F_,eb(m),True,None);uv=np.stack([np.tile([-1.,0,1.],nz),np.repeat(s,3)],1);o.data.uv_layers.new().data.foreach_set('uv',uv[F_.ravel()].astype('f4').ravel());E['o'].append(o);E['plan']=o
-        T_=[(-.95,.20,4.1),(-.38,.13,6.9),(.12,.24,5.2),(.62,.12,8.3),(1.05,.25,4.6),(-1.5,.3,3.1),(1.6,.3,3.6)];fl=lambda u,v:np.maximum.reduce([np.minimum(l-np.abs(u-c),np.where(v>hh_*.55,(hh_-v)*l/(hh_*.45)-np.abs(u-c),1.)) for c,l,hh_ in T_]+[1.9+.25*np.sin(u*9)-v]);m,N,L,b=mat('fleches',Base_Color=(0,0,0));b.inputs['Emission Color'].default_value=(1.,.13,.018,1);b.inputs['Emission Strength'].default_value=.30;o=objet('faille fleches',*panneau(fl,-2.2,2.2,0,8.4,.06,.05),eb(m),False);o.location=pos;E['o'].append(o);E['fl']=o
+        T_=[(-.95,.20,4.1),(-.38,.13,6.9),(.12,.24,5.2),(.62,.12,8.3),(1.05,.25,4.6),(-1.5,.3,3.1),(1.6,.3,3.6)];fl=lambda u,v:np.minimum(np.maximum.reduce([np.minimum(l-np.abs(u-c),np.where(v>hh_*.55,(hh_-v)*l/(hh_*.45)-np.abs(u-c),1.)) for c,l,hh_ in T_]+[1.9+.25*np.sin(u*9)-v]),.52+.10*v-np.abs(u));m,N,L,b=mat('fleches',Base_Color=(0,0,0));b.inputs['Emission Color'].default_value=(1.,.13,.018,1);b.inputs['Emission Strength'].default_value=.30;o=objet('faille fleches',*panneau(fl,-2.2,2.2,0,8.4,.06,.05),eb(m),False);o.location=pos;E['o'].append(o);E['fl']=o
         for o in E['o']:o.visible_diffuse=o.visible_shadow=False
         # filaments
         E['nf'],E['mf']=15,20;a=np.zeros((E['mf'],3));a[:,2]=np.arange(E['mf']);V0,F0=tube(a,.01,4);T=Tas();[T.plus(V0,F0) for _ in range(E['nf'])];o=T.objet('filaments',eb(lueur((1.,.42,.10),16.)),True,None);o.visible_diffuse=o.visible_shadow=False;E['fil']=o
@@ -684,23 +684,24 @@ def faille(t,ouverture=1.,pos=None,h=15.,nom='faille'):
 # ───────────────────────── le vide
 def vide(graine=2):
     """Le noir de l'entre-deux : sol de cendre qui se perd dans la nuit. Éclairer avec braise(pos,force)."""
-    fabrique_textures();d=Decor('vide');g=np.random.default_rng(graine);d.brume=br=brume('brume vide',(.0035,.0045,.0065),.05,.6,2.,.97,(('braise',(0,0,1),(1.,.40,.11),0.,.05,1.),))
+    fabrique_textures();d=Decor('vide');g=np.random.default_rng(graine);d.brume=br=brume('brume vide',(.0010,.0013,.0020),.05,.6,2.,.97,(('braise',(0,0,1),(1.,.34,.07),0.,.035,1.,.30),))
     with d.groupe('sol'):
-        n=260;a=np.linspace(-1,1,n);a=np.sign(a)*np.abs(a)**1.7*16;X,Y=np.meshgrid(a,a,indexing='ij');k1,k2=_nuage(512,2.4,201),_nuage(512,1.5,202);q=lambda k,e:k[((Y/e*512).astype(int))%512,((X/e*512).astype(int))%512];Z=.34*(q(k1,11.)-.5)*ss(.6,3.5,np.hypot(X,Y))+.055*(q(k1,3.1)-.5)+.022*(q(k2,1.3)-.5);I=np.arange(n*n).reshape(n,n);d.sol=objet('sol de cendre',np.stack([X,Y,flou_(Z,.7)],-1).reshape(-1,3),np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4),embrume(m_cendre('cendre',(.20,.20,.205)),br),True,None)
+        n=260;a=np.linspace(-1,1,n);a=np.sign(a)*np.abs(a)**1.7*16;X,Y=np.meshgrid(a,a,indexing='ij');k1,k2=_nuage(512,2.4,201),_nuage(512,1.5,202);q=lambda k,e:k[((Y/e*512).astype(int))%512,((X/e*512).astype(int))%512];Z=.34*(q(k1,11.)-.5)*ss(.6,3.5,np.hypot(X,Y))+.055*(q(k1,3.1)-.5)+.022*(q(k2,1.3)-.5);I=np.arange(n*n).reshape(n,n);d.sol=objet('sol de cendre',np.stack([X,Y,flou_(Z,.7)],-1).reshape(-1,3),np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4),embrume(m_cendre('cendre',(.085,.086,.090)),br),True,None)
         m=embrume(m_pierre('eclat','pierre',1.2,(.25,.25,.27),1.,.01,.4),br);TY=[]
         for k in range(5):V,F_=roche(k+40,11,(1,.7,.35));o=objet('roche',V,F_,m,False);o.hide_render=True;TY.append(o)
         _gravats(TY,[(x,y,-.01) for x,y in g.normal(0,1.9,(140,2))],g,.008,.10)
     with d.groupe('ciel'):V,F_=revolution(np.array([[38*math.cos(t)]*24 for t in np.linspace(-.1,1.5,8)]),[38*math.sin(t) for t in np.linspace(-.1,1.5,8)],24);o=objet('ciel',V,F_,embrume(mat('ciel',Base_Color=(0,0,0),Roughness=1.,Specular_IOR_Level=0.)[0],br),True,None);o.visible_shadow=o.visible_diffuse=o.visible_glossy=False
     with d.groupe('lumieres'):d.froid=aire((-4.,9.,3.2),(0,0,.6),5,1.2,(.60,.75,1.),60);fond((.0006,.0008,.0012),1.)
     return d
-def braise(pos,force=1.,t=0.,nom='braise',taille=1.):
-    """Braise flottante : petit charbon incandescent, sa lumière et son halo. Rappeler à chaque image avec sa nouvelle position."""
+def braise(pos,force=1.,t=0.,nom='braise',taille=1.,portee=1.15):
+    """Braise flottante : petit charbon incandescent, sa lumière et son halo. Rappeler à chaque image avec sa nouvelle position. portee : distance (m) où sa lumière s'éteint."""
     E=_ETAT.get(nom);pos=Vector(pos);dec=_ETAT.get('decor')
     if E is None:
-        V,F_=roche(91,15,(1,.8,.7));m,N,L,b=mat('charbon ardent',Base_Color=(.01,.008,.007),Roughness=1.);F=Formule(N,L);n=F.bruit(F.coord(),2.1,5.,.65,F.val('temps',0.));k=F.rampe(n,.36,.60);L.new(F.mel(k,(.8,.07,.006),(1.,.55,.16)),b.inputs['Emission Color']);L.new(F.m('MULTIPLY',F.m('ADD',.12,k),F.val('force',18.)),b.inputs['Emission Strength']);o=objet('braise',V,F_,m,False);o.visible_diffuse=o.visible_shadow=False;l=bpy.data.lights.new('braise','POINT');l.color=(1.,.42,.12);l.shadow_soft_size=.03;lo=bpy.data.objects.new('braise',l);bpy.context.scene.collection.objects.link(lo)
+        V,F_=roche(91,15,(1,.8,.7));m,N,L,b=mat('charbon ardent',Base_Color=(.01,.008,.007),Roughness=1.);F=Formule(N,L);n=F.bruit(F.coord(),2.1,5.,.65,F.val('temps',0.));k=F.rampe(n,.36,.60);L.new(F.mel(k,(.8,.07,.006),(1.,.55,.16)),b.inputs['Emission Color']);L.new(F.m('MULTIPLY',F.m('ADD',.12,k),F.val('force',18.)),b.inputs['Emission Strength']);o=objet('braise',V,F_,m,False);o.visible_diffuse=o.visible_shadow=False;l=bpy.data.lights.new('braise','POINT');l.color=(1.,.42,.12);l.shadow_soft_size=.03;l.use_nodes=True;nt=l.node_tree;F2=Formule(nt.nodes,nt.links);nt.links.new(F2.rampe(F2.m('DIVIDE',nt.nodes.new('ShaderNodeLightPath').outputs['Ray Length'],F2.val('portee',portee)),1.,.26),nt.nodes['Emission'].inputs['Strength']);lo=bpy.data.objects.new('braise',l);bpy.context.scene.collection.objects.link(lo)
         h=m_carte('halo braise',(1.,.36,.08),1.,lambda F,uv:F.m('POWER',F.rampe(F.v('LENGTH',F.v('SUBTRACT',uv,(.5,.5,0.))),.5,0.),7.));c=carte('halo braise',[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],h);_FACE.append((c,None));E=_ETAT[nom]=dict(o=o,l=lo,m=m,h=h,c=c)
-    bat=1+.07*math.sin(t*5.1)+.05*math.sin(t*12.7+1);f=force*bat;E['o'].location=E['l'].location=pos;E['o'].scale=(.022*taille,)*3;E['o'].rotation_euler=(t*.5,t*.33,t*.7);E['c'].location=pos;E['c'].scale=(.34*taille*(.6+.4*min(2,f)),)*3;E['l'].data.energy=16*f*taille**2;E['l'].hide_render=E['o'].hide_render=E['c'].hide_render=f<=0;E['m'].node_tree.nodes['force'].outputs[0].default_value=18*f;E['m'].node_tree.nodes['temps'].outputs[0].default_value=t*.6;E['h'].node_tree.nodes['force'].outputs[0].default_value=.8*f
-    if dec and dec.brume:dec.halo('braise',.011*f,pos)
+    bat=1+.07*math.sin(t*5.1)+.05*math.sin(t*12.7+1);f=force*bat;E['o'].location=E['l'].location=pos;E['o'].scale=(.022*taille,)*3;E['o'].rotation_euler=(t*.5,t*.33,t*.7);E['c'].location=pos;E['c'].scale=(.24*taille*(.6+.4*min(2,f)),)*3;E['l'].data.energy=11*f*taille**2;E['l'].hide_render=E['o'].hide_render=E['c'].hide_render=f<=0;E['m'].node_tree.nodes['force'].outputs[0].default_value=18*f;E['m'].node_tree.nodes['temps'].outputs[0].default_value=t*.6;E['h'].node_tree.nodes['force'].outputs[0].default_value=.45*f
+    E['l'].data.node_tree.nodes['portee'].outputs[0].default_value=portee
+    if dec and dec.brume:dec.halo('braise',.0032*f**.7,pos)
     return E
 # ───────────────────────── ce qui flotte
 def cendres(t,n=600,centre=(0,0,2),taille=(6,6,5),vent=(.10,-.05,-.28),part_braise=.1,grosseur=1.,graine=0,nom=None):
@@ -713,15 +714,15 @@ def cendres(t,n=600,centre=(0,0,2),taille=(6,6,5),vent=(.10,-.05,-.28),part_brai
         if dec:dec.g.setdefault('cendres',[]).append(o)
     c=np.array(centre,float);T=np.array(taille,float);W=np.array(vent,float);mo=np.where(E['e'],-.35,1.)[:,None]*np.array([0,0,1.])+np.array([1,1,0]);p=E['p']*T+W*E['v']*mo*t+.16*np.sin(t*E['fr']*2+E['ph'])+.05*np.sin(t*E['fr']*5.3+E['ph'][:,::-1]);p=(p-c+T/2)%T;fo=np.clip(np.minimum(p,T-p)/(T*.07),0,1).min(1);p=p-T/2+c
     a=E['ph'][:,0]+t*E['w'];K=E['ax'];S=E['S']*(grosseur*fo)[:,None,None];ca,sa=np.cos(a)[:,None,None],np.sin(a)[:,None,None];k=K[:,None];V=S*ca+np.cross(np.broadcast_to(k,S.shape),S)*sa+k*(S*k).sum(-1,keepdims=True)*(1-ca)+p[:,None];E['o'].data.vertices.foreach_set('co',V.astype('f4').ravel());E['o'].data.update();E['m'].node_tree.nodes['temps'].outputs[0].default_value=t;return E['o']
-def poussiere(t0,t,pos,force=1.,graine=0,sens=None,teinte=(.55,.56,.58)):
-    """Choc à l'instant t0 : couronne de poussière, colonne, éclats de pierre. force 1 : environ 3 m. Invisible avant t0 et après ~4 s. sens : direction (x,y) vers laquelle la poussière part surtout."""
-    nom=f'poussiere{graine}';E=_ETAT.get(nom);dec=_ETAT.get('decor');NC,NE=9,70;pos=Vector(pos);d=t-t0
+def poussiere(t0,t,pos,force=1.,graine=0,sens=None,teinte=(.20,.205,.22)):
+    """Choc à l'instant t0 : couronne basse de poussière (centre dégagé), éclats de pierre. force 1 : environ 3 m. Invisible avant t0 et après ~4 s. sens : direction (x,y) vers laquelle la poussière part surtout."""
+    nom=f'poussiere{graine}';E=_ETAT.get(nom);dec=_ETAT.get('decor');NC,NE=11,70;pos=Vector(pos);d=t-t0
     if E is None:
-        g=np.random.default_rng(graine+500);m,N,L,b=mat('souffle');o_=next(n for n in N if n.type=='OUTPUT_MATERIAL');N.remove(b);F=Formule(N,L);uv=F.coord('UV');info=N.new('ShaderNodeObjectInfo').outputs;f=F.tex('fumee.jpg',F.v('ADD',F.v('MULTIPLY',uv,(.62,.62,1)),F.vec(info['Random'],F.m('MULTIPLY',info['Random'],7.3),0.)),1.,False,False)[0];r=F.v('LENGTH',F.v('SUBTRACT',uv,(.5,.5,0.)));a=F.m('MULTIPLY',F.m('MULTIPLY',F.rampe(F.m('ADD',r,F.m('MULTIPLY',F.m('SUBTRACT',f,.5),.22)),.47,.08),F.rampe(f,.0,.85,.30,1.)),info['Alpha'],borne=True) if 0 else F.m('MULTIPLY',F.m('MULTIPLY',F.rampe(F.m('ADD',r,F.m('MULTIPLY',F.m('SUBTRACT',f,.5),-.22)),.47,.06),F.rampe(f,.0,.85,.30,1.)),info['Alpha']);di=N.new('ShaderNodeBsdfDiffuse');di.inputs[0].default_value=(*teinte,1);tl=N.new('ShaderNodeBsdfTranslucent');tl.inputs[0].default_value=(*teinte,1);x=N.new('ShaderNodeMixShader');x.inputs[0].default_value=.5;L.new(di.outputs[0],x.inputs[1]);L.new(tl.outputs[0],x.inputs[2]);em=N.new('ShaderNodeEmission');em.inputs[0].default_value=(*teinte,1);em.inputs[1].default_value=.06;ad=N.new('ShaderNodeAddShader');L.new(x.outputs[0],ad.inputs[0]);L.new(em.outputs[0],ad.inputs[1]);tr=N.new('ShaderNodeBsdfTransparent');y=N.new('ShaderNodeMixShader');L.new(a,y.inputs[0]);L.new(tr.outputs[0],y.inputs[1]);L.new(ad.outputs[0],y.inputs[2]);L.new(y.outputs[0],o_.inputs[0]);C=[]
+        g=np.random.default_rng(graine+500);m,N,L,b=mat('souffle');o_=next(n for n in N if n.type=='OUTPUT_MATERIAL');N.remove(b);F=Formule(N,L);uv=F.coord('UV');info=N.new('ShaderNodeObjectInfo').outputs;f=F.tex('fumee.jpg',F.v('ADD',F.v('MULTIPLY',uv,(.62,.62,1)),F.vec(info['Random'],F.m('MULTIPLY',info['Random'],7.3),0.)),1.,False,False)[0];r=F.v('LENGTH',F.v('SUBTRACT',uv,(.5,.5,0.)));a=F.m('MULTIPLY',F.m('MULTIPLY',F.rampe(F.m('ADD',r,F.m('MULTIPLY',F.m('SUBTRACT',f,.5),.22)),.47,.08),F.rampe(f,.0,.85,.30,1.)),info['Alpha'],borne=True) if 0 else F.m('MULTIPLY',F.m('MULTIPLY',F.rampe(F.m('ADD',r,F.m('MULTIPLY',F.m('SUBTRACT',f,.5),-.22)),.47,.06),F.rampe(f,.0,.85,.30,1.)),info['Alpha']);di=N.new('ShaderNodeBsdfDiffuse');di.inputs[0].default_value=(*teinte,1);tl=N.new('ShaderNodeBsdfTranslucent');tl.inputs[0].default_value=(*teinte,1);x=N.new('ShaderNodeMixShader');x.inputs[0].default_value=.5;L.new(di.outputs[0],x.inputs[1]);L.new(tl.outputs[0],x.inputs[2]);em=N.new('ShaderNodeEmission');em.inputs[0].default_value=(*teinte,1);em.inputs[1].default_value=.02;ad=N.new('ShaderNodeAddShader');L.new(x.outputs[0],ad.inputs[0]);L.new(em.outputs[0],ad.inputs[1]);tr=N.new('ShaderNodeBsdfTransparent');y=N.new('ShaderNodeMixShader');L.new(a,y.inputs[0]);L.new(tr.outputs[0],y.inputs[1]);L.new(ad.outputs[0],y.inputs[2]);L.new(y.outputs[0],o_.inputs[0]);C=[]
         for k in range(NC):
-            o=carte('souffle',[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],m);_FACE.append((o,None));o['rouli']=g.uniform(-3,3);col=k>=6;a=k/6*2*pi+g.normal(0,.3);v=np.array([math.cos(a),math.sin(a),.16])*g.uniform(1.0,1.5) if not col else np.array([g.normal(0,.25),g.normal(0,.25),1.25+.55*(k-6)])
+            o=carte('souffle',[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],m);_FACE.append((o,None));o['rouli']=g.uniform(-3,3);col=k>=10;a=k/10*2*pi+g.normal(0,.2);v=np.array([math.cos(a),math.sin(a),.05])*g.uniform(1.25,1.7) if not col else np.array([.3,.5,.55])
             if sens is not None and not col:v[:2]=v[:2]*.6+np.array(sens,float)[:2]*1.1
-            C.append((o,v,g.uniform(.9,1.35)*(.8 if col else 1),g.uniform(.75,1.05)))
+            C.append((o,v,g.uniform(.62,.95),g.uniform(.34,.52)*(.5 if col else 1)))
         S=[roche(graine*9+600+k,8,(1,.8,.6)) for k in range(6)];T=Tas();sh=[];
         for k in range(NE):V,F_=S[k%6];e=.03+.24*g.random()**4;T.plus(V*e,F_);sh.append((V*e,))
         MA=m_pierre('eclats de pierre','pierre',1.,(.34,.35,.38),1.,.02,0.);MA=embrume(MA,dec.brume) if dec and dec.brume else MA;o=T.objet('eclats',MA,False);a=g.uniform(0,2*pi,NE);h=g.uniform(.5,3.4,NE);VV=np.stack([np.cos(a)*h,np.sin(a)*h,g.uniform(1.6,6.5,NE)],1)
@@ -730,7 +731,7 @@ def poussiere(t0,t,pos,force=1.,graine=0,sens=None,teinte=(.55,.56,.58)):
         if dec:dec.g.setdefault('poussiere',[]).extend([c[0] for c in C]+[o])
     vis=0<=d<4.5
     for o,v,s,al in E['C']:
-        k=1-math.exp(-2.6*max(d,0));R=1.45*force*k;o.location=pos+Vector(v*R)+Vector((0,0,.35*force*k+.10*max(d,0)));e=force*s*(.25+1.05*k+.16*max(d,0));o.scale=(e,e,e);a=al*min(1,max(d,0)/.06+.35)*math.exp(-.75*max(d,0))*(1-min(1,max(0,(d-3)/1.5)));o.color=(1,1,1,a);o.hide_render=not vis or a<.01
+        k=1-math.exp(-2.6*max(d,0));R=1.45*force*k;e=force*s*(.30+.80*k+.14*max(d,0));o.location=pos+Vector(v*(R+.35*force))+Vector((0,0,e*.34+.05*max(d,0)));o.scale=(e*1.35,e*.62,e);a=al*min(1,max(d,0)/.06+.35)*math.exp(-.75*max(d,0))*(1-min(1,max(0,(d-3)/1.5)));o.color=(1,1,1,a);o.hide_render=not vis or a<.01
     V=[];g_=9.8
     for S,v,ax,w in zip(E['sh'],E['V'],E['ax'],E['w']):v=v*[force**.5]*3;tl=(v[2]+math.sqrt(v[2]**2+2*g_*.05))/g_;u=min(max(d,0),tl);p=np.array([v[0]*u,v[1]*u,.05+v[2]*u-g_*u*u/2]);a=w*u;V.append(S@np.array(Matrix.Rotation(a,3,Vector(ax))).T+p)
     E['o'].data.vertices.foreach_set('co',(np.concatenate(V)+np.array(pos)).astype('f4').ravel());E['o'].data.update();E['o'].hide_render=d<0;return E
@@ -779,7 +780,7 @@ def apercu(nom):
         if nom=='porte':d.cache('fond','trone');camera((1.3,-18.2,.9),(-.15,-30,6.3),24)
     elif nom=='rue':
         d=rue();faille(1.);[silhouette((x,y,.07),pi,T) for x,y,T in((-.9,-3.4,1467),(.5,-4.6,1500),(1.5,-3.9,1480),(.1,-9.3,1510))];cendres(1.,900,(0,-2,4),(14,26,9),part_braise=.25,grosseur=1.6);d.embrume();camera((.75,-17.5,.62),(-.1,12,6.3),29)
-    else:d=vide();silhouette((0,.6,0),.35,1467,mat('peau',Base_Color=(.35,.22,.16),Roughness=.5)[0]);braise((.42,-.05,1.42),1.,1.);cendres(1.,500,(0,0,1.2),(4,5,3),part_braise=.04);d.embrume();camera((.15,-3.,1.05),(.05,.4,1.05),40,(0,.4,1.4),2.8)
+    else:d=vide();d.froid.data.energy=90;silhouette((.10,.45,.0),.30,1467,mat('peau',Base_Color=(.30,.20,.15),Roughness=.5)[0]);braise((-.28,-.10,1.22),1.5,1.,taille=1.2,portee=2.2);cendres(1.,700,(0,-.3,1.3),(4,4.5,3.2),part_braise=.05);d.embrume();camera((-.35,-3.4,.75),(-.02,.2,1.12),38,(0,.3,1.3),2.8)
     return d
 if __name__=='__main__':
     sys.modules.setdefault('decors',sys.modules['__main__']);noms=[a for a in sys.argv[1:] if a in APERCUS] or APERCUS;nb=[int(a) for a in sys.argv[1:] if a.isdigit()]+[60,8];nb=nb if len(nb)==4 else [60,8];S_=os.environ.get('SORTIE','/tmp/claude-0/s/589975577628/scratchpad/an/decors/')

@@ -126,7 +126,9 @@ def sculpte(b,fin=1.):
     if b.coupes:q=C<.10;C[q]=np.maximum(C[q],b.coupe(P[q]))
     C=C.reshape(n);l,nl=label(C<0)
     if nl>1:k=np.bincount(l.ravel())[1:].argmax()+1;C[(l>0)&(l!=k)]=.02
-    V,Q=filet(C,mn,pas);me=bpy.data.meshes.new('t');me.from_pydata(V,[],Q);o=bpy.data.objects.new('t',me);bpy.context.scene.collection.objects.link(o);z=o.modifiers.new('d','DECIMATE');z.ratio=min(1,b.faces*.795*fin/(2*len(Q)));z.use_collapse_triangulate=True
+    l,nl=label(C>=0)
+    if nl>1:C[(l>0)&(l!=l[0,0,0])]=-.02   # pas de trous à l'intérieur
+    V,Q=filet(C,mn,pas);me=bpy.data.meshes.new('t');me.from_pydata(V,[],Q);o=bpy.data.objects.new('t',me);bpy.context.scene.collection.objects.link(o);z=o.modifiers.new('d','DECIMATE');z.ratio=min(1,b.faces*.785*fin/(2*len(Q)));z.use_collapse_triangulate=True
     e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();V=np.zeros(len(e.vertices)*3,'f4');e.vertices.foreach_get('co',V);V=V.reshape(-1,3);e.calc_loop_triangles();F=np.zeros(len(e.loop_triangles)*3,'i4');e.loop_triangles.foreach_get('vertices',F);F=F.reshape(-1,3);bpy.data.objects.remove(o);bpy.data.meshes.remove(me)
     # attributs par sommet : (feu, arête/creux, cendre) (gravure u, v, masque) (halo des fissures, plaie ouverte, casse)
     d0=b.f(V);N=normales(V.astype(float),F);_,feu,halo,m,e=b.finition(V,d0,True);rase=1-_s(.55,.9,np.abs(b.finition((V-.02*N).astype('f4'),d0,True)[4]-e)/.02);feu=feu*rase;pl=0*d0;lis=gaussian_filter(np.clip(C,-.09,.09),.028/pas);arete=map_coordinates(lis,((V-mn)/pas).T,order=1)/.028
@@ -235,6 +237,7 @@ def fabrique(noms=None,fin=1.):   # taille tous les blocs et les range dans pers
         V,F,A=sculpte(b,fin);mn,mx=V.min(0),V.max(0);amn,amx=A.min(0),A.max(0)+1e-6;n=b.nom;o[n+'/V']=((V-mn)/(mx-mn)*65535).round().astype('u2');o[n+'/B']=np.stack([mn,mx]);o[n+'/F']=F.astype('u2');o[n+'/A']=((A-amn)/(amx-amn)*65535).astype('u2');o[n+'/R']=np.stack([amn,amx]);o[n+'/os']=np.array(b.os);tot+=len(F);print(n,len(F),round(time.time()-t,1),'s',flush=True)
     np.savez_compressed(NPZ,**o);print('total',tot,'faces')
 # ======================= SQUELETTE ET POSES =======================
+PENTE=.42   # le plan de coupe penche vers l'avant (radians)
 G9=9.81;FOULEE=2.7;GM=1.22;TAILLE=1.05   # GM : agrandissement de la main géante
 #  # FOULEE : mètres parcourus par cycle de marche (k avance de 1 = deux pas)
 OE=(.118,-.335,.365);XD=(-.335,-.112,.112,.335);FAC=(.92,1.04,1.,.80)
@@ -245,8 +248,8 @@ for i in range(4):OS[f'dD{i}0']=('mainD',(XD[i],-.03,-.70));OS[f'dD{i}1']=(f'dD{
 E0=dict(bp=(0,.24,1.76),br=(9,0,0),vr=(12,0,2),tr=(21,0,-5),hr=(-32,0,5),mach=(0,),eD=(0,0,0),eG=(0,0,0),mD=(-1.46,-.98,1.20),pD=(-.7,1,.15),hD=(4,0,0),cD=(.75,.9,.92,.94,.96),mG=(1.22,-.42,1.50),pG=(.55,1,0),hG=(12,0,0),cG=(.35,.35),aD=(-.64,.22,.27),rD=(0,0,-16),gD=(-.35,-1,0),aG=(.62,-.30,.27),rG=(0,0,18),gG=(.35,-1,0),secousse=(0,))
 def _e(b=None,**k):d={q:np.array(v,float) for q,v in (b or E0).items()};d.update({q:np.array(v,float) for q,v in k.items()});return d
 POSES={'debout':_e()}
-POSES['dort']=_e(bp=(0,.92,.56),br=(-16,0,3),vr=(26,0,3),tr=(36,3,-4),hr=(34,0,10),mD=(-1.42,-.30,.84),pD=(-1,.8,.45),hD=(-62,0,10),cD=(.3,.38,.42,.45,.5),mG=(1.02,-.05,.50),pG=(1,.5,.3),hG=(-55,0,0),cG=(.5,.5),aD=(-.66,-.22,.27),aG=(.62,-.40,.27),rD=(0,0,-22),rG=(0,0,20),gD=(-.55,-.6,1),gG=(.5,-.6,1),eD=(0,-6,0),eG=(0,8,0))
-_l1=_e(POSES['dort'],hr=(4,0,6),tr=(34,0,-4),mD=(-1.34,-.85,1.20),pD=(-1,.8,.5),hD=(4,0,0),cD=(.75,.9,.92,.94,.96),mG=(.85,-.45,.95),eD=(0,8,0))
+POSES['dort']=_e(bp=(0,.92,.56),br=(-16,0,3),vr=(26,0,3),tr=(34,3,-4),hr=(-22,0,7),mD=(-1.42,-.30,.84),pD=(-1,.8,.45),hD=(-62,0,10),cD=(.3,.38,.42,.45,.5),mG=(1.02,-.05,.50),pG=(1,.5,.3),hG=(-55,0,0),cG=(.5,.5),aD=(-.66,-.22,.27),aG=(.62,-.40,.27),rD=(0,0,-22),rG=(0,0,20),gD=(-.55,-.6,1),gG=(.5,-.6,1),eD=(0,-6,0),eG=(0,8,0))
+_l1=_e(POSES['dort'],hr=(-24,0,6),tr=(34,0,-4),mD=(-1.34,-.85,1.20),pD=(-1,.8,.5),hD=(4,0,0),cD=(.75,.9,.92,.94,.96),mG=(.85,-.45,.95),eD=(0,8,0))
 _l2=_e(_l1,bp=(-.10,.55,.98),br=(24,0,0),vr=(18,0,2),tr=(22,0,-6),hr=(-34,0,6),mD=(-1.38,-1.05,1.16),mG=(.95,-.62,1.00),aD=(-.64,.10,.27),eD=(0,16,0))
 _l3=_e(bp=(-.06,.28,1.42),br=(20,0,0),vr=(14,0,2),tr=(18,0,-6),hr=(-30,0,5),mD=(-1.44,-.95,1.18),mG=(1.10,-.62,1.22),eD=(0,10,0))
 _r1=_e(bp=(0,.16,1.60),br=(12,0,0),vr=(14,0,0),tr=(22,0,0),hr=(16,0,0),mD=(-1.42,-.80,1.22),mG=(.95,-.65,1.35),cG=(.9,.9),eD=(0,6,0),eG=(0,-6,0))
@@ -330,7 +333,7 @@ class Colosse:
         s.pierre=s._m_pierre();s.fer=s._m_fer();s.m_oeil=s._m_oeil();d=np.load(NPZ);s.ob={};s.os={};s.geo={};r=np.random.default_rng(3)
         for n in sorted({q.split('/')[0] for q in d.files}):
             B_=d[n+'/B'].astype(float);R_=d[n+'/R'].astype(float);V=d[n+'/V']/65535*(B_[1]-B_[0])+B_[0];A=d[n+'/A']/65535*(R_[1]-R_[0])+R_[0];F=d[n+'/F'].astype(int);ch=CHALEUR.get(n[:3],1.);A[:,0]=np.clip(A[:,0]*1.3-.34,0,1)*ch;A[:,6]*=ch;o=s._maille(n,V,F,A,s.pierre);g=r.random();o.color=(*r.random(3),g);s.ob[n]=o;s.os[n]=str(d[n+'/os']);s.geo[n]=(V,F,A)
-        s._globe();s._epees();s._chaines();s._debris();s._poudre();s.lum={}
+        s._globe();s._epees();s._chaines();s._debris();s._poudre();s.lum={};s.lum_={}
         if lumieres:
             for n,os_,pos,c,P,ray in(('oeil','tete',(.118,-.66,.33),(1,.30,.05),1.3,.04),('gueule','machoire',(0,-.20,-.12),(1,.26,.05),0,.08),('coeur','torse',(.05,-1.0,.55),(1,.25,.05),16,.25)):l=bpy.data.lights.new(n,'POINT');l.color=c;l.energy=P;l.shadow_soft_size=ray;o=bpy.data.objects.new('colosse_'+n,l);s.col.objects.link(o);o.visible_camera=o.visible_glossy=False;s.lum[n]=(o,os_,np.array(pos),P)
         s.pose('debout');s.oeil(1,1);s.fissures(1)
@@ -359,7 +362,7 @@ class Colosse:
             CP=s._val(N,'coupe',1.);heat=M('ADD',M('MULTIPLY',CP,M('MULTIPLY_ADD',croute,.55,.48)),M('MULTIPLY',croute,.25))
         else:   # liseré brûlant le long du trait de lame : distance au plan, 10 = loin
             CP=s._val(N,'coupe',0.);dt=_noeud(N,L,'Attribute',attribute_name='trait').outputs['Fac'];heat=M('MAXIMUM',heat,M('MULTIPLY',CP,M('POWER',dt,20.)))
-        heat=M('MULTIPLY',heat,S(FEU,-.05,.9,.55,1.05));L.new(rampe(heat,BRAISE),b.inputs['Emission Color']);L.new(M('MULTIPLY',FEU,M('MULTIPLY_ADD',heat,3.4,.5)),b.inputs['Emission Strength'])
+        heat=heat if section else M('MULTIPLY',heat,S(FEU,-.05,.9,.55,1.05));L.new(rampe(heat,BRAISE),b.inputs['Emission Color']);L.new(M('MULTIPLY',M('ADD',CP,.05) if section else M('MAXIMUM',FEU,M('MULTIPLY',CP,M('POWER',dt,20.))),M('MULTIPLY_ADD',heat,3.4,.5)),b.inputs['Emission Strength'])
         r1=relief(N,L,b,M('MULTIPLY',gv,-1.),1.,.016);relief(N,L,b,h,1.,.020,r1);return m
     def _m_fer(s):
         m,N,L,b=mat('colosse_fer',Metallic=1.,Specular_IOR_Level=.5);M,V,S,mx,rampe=_outils(N,L);co=N.new('ShaderNodeTexCoord').outputs['Object'];t=img(N,'colosse_pierre.jpg',False);t.projection='BOX';t.projection_blend=.2;p=V('SCALE',co);p.node.inputs['Scale'].default_value=2.1;L.new(p,t.inputs[0]);c=_noeud(N,L,'SeparateColor',{0:t.outputs[0]}).outputs;r=S(c[1],.38,.62);L.new(mx(r,(.16,.155,.15,1),(.050,.022,.011,1)),b.inputs['Base Color']);L.new(S(c[1],.38,.62,1.,.1),b.inputs['Metallic']);L.new(S(c[1],.3,.65,.38,.9),b.inputs['Roughness']);relief(N,L,b,c[0],.7,.006);return m
@@ -416,7 +419,7 @@ class Colosse:
         L=[];A=s._force_debris();rg=np.random.default_rng(4);f=s._monde_pts(s.src_c[:12])
         if s.nom=='frappe' and s.k>.30:
             u=(s.k-.30)/.7;c=s.poing()
-            for i in range(10):a=i*2.4+.3;R=(.55+1.9*(1-math.exp(-3.2*u))*(1-.35*(i%3)/2))*s.ech;L.append(((c.x+R*math.cos(a),c.y+R*math.sin(a),(.22+.45*u*(1+i%2))*s.ech),.55+1.25*(1-math.exp(-3*u)),.85*(1-u)**1.3*min(1,u*14),i,u*3))
+            for i in range(10):a=i*2.4+.3;R=(.55+1.9*(1-math.exp(-3.2*u))*(1-.35*(i%3)/2))*s.ech;L.append(((c.x+R*math.cos(a),c.y+R*math.sin(a),(.22+.45*u*(1+i%2))*s.ech),.55+1.25*(1-math.exp(-3*u)),.50*(1-u)**1.3*min(1,u*14),i,u*3))
         elif A>.15:
             for i in range(8):
                 T=1.6+.1*i;c,u=divmod(t/T+i*.381,1);P=f[i];L.append(((P[0],P[1],max(.25,P[2]-1.9*u*T*.55)),.30+.75*u,.42*A*math.sin(math.pi*u),i+int(c),u*2))
@@ -434,6 +437,9 @@ class Colosse:
         s.f_oeil,s.ouv=force,min(1,max(0,ouverture));s.regard=regard or s.regard;s.regle('oeil',force);s._applique()
     def fissures(s,force=1.):s.f_fis=force;s.regle('feu',force);s._eclaire()
     def point(s,os_,d=(0,0,0)):return s.monde@Vector((s.M[os_]@np.array([*d,1.]))[:3])
+    def vue_oeil(s):
+        """(centre de l'oeil, direction vers laquelle il regarde, haut), en monde, pour la pose en cours. Caméra conseillée : centre + direction * 2.2."""
+        c=s.point('tete',OE);o=np.array(OE);return c,(s.point('tete',o+[.05,-1,-.04])-c).normalized(),(s.point('tete',o+[0,0,1])-c).normalized()
     def poing(s):return s.point('mainD',(0,.07,-.62))
     def dessous(s):   # point le plus bas du grand poing (là où quelqu'un l'arrête)
         o=[s.point(s.os[n],s.geo[n][0][j]) for n in s.geo if n.startswith(('mainD','dD')) for j in range(0,len(s.geo[n][0]),9)];return min(o,key=lambda v:v.z)
@@ -448,10 +454,15 @@ class Colosse:
         s._eclaire();s._pend(t);s._tombe(t);s._souffle(t)
     def _eclaire(s,k=1.):
         for n,(o,os_,p,P) in s.lum.items():o.matrix_world=Matrix.Translation(s.point(os_,p));o.data.energy=s.ech**2*k*(P*s.f_oeil*s.ouv if n=='oeil' else 22*s.f_fis*min(1,s.etat['mach'][0]/30) if n=='gueule' else P*s.f_fis);o.hide_render=o.data.energy<.01
-    def _pend(s,t):   # chaînes : suspendues à leur point d'attache, posées si elles touchent le sol
+    def _lame(s,C,P,t):   # lumière de braise qui sort de l'entaille
+        if 'lame' not in s.lum_:
+            l=bpy.data.lights.new('lame','POINT');l.color=(1,.30,.05);l.shadow_soft_size=.25;o=bpy.data.objects.new('colosse_lame',l);s.col.objects.link(o);o.visible_camera=o.visible_glossy=False;s.lum_['lame']=o
+        o=s.lum_['lame'];o.hide_render=P<1;o.data.energy=max(0,P)*s.ech**2
+        if C:o.matrix_world=Matrix.Translation(s.monde@Vector(C['P0']+[0,-1.05,.25*0]))
+    def _pend(s,t,ancre=None):   # chaînes : suspendues à leur point d'attache, posées si elles touchent le sol
         p=None
         for o,os_,d,i,ph in s.maillons:
-            if i==0:p=np.array(s.point(os_,d));a0=2*math.pi*ph
+            if i==0:p=np.array(s.point(os_,d) if ancre is None else ancre(os_,d));a0=2*math.pi*ph
             L=.118*s.ech;a=(.05+.030*i)*math.sin(2*math.pi*.42*t+ph*6-i*.35);u=np.array([a*math.cos(a0)+.05*math.sin(i*2.1+ph*9),a*math.sin(a0),-1]);u/=np.linalg.norm(u)
             if p[2]+u[2]*L<.03*s.ech:w=np.array([math.cos(a0+.5*math.sin(i*1.7)),math.sin(a0+.5*math.sin(i*1.7)),0]);h=max(0,p[2]-.03*s.ech);u=w*math.sqrt(max(0,1-min(1,h/L)**2))+np.array([0,0,-min(1,h/L)])
             c=p+u*L*.5;q=Vector(u).to_track_quat('Z','Y').to_matrix().to_4x4();o.matrix_world=Matrix.Translation(Vector(c))@q@Matrix.Rotation(math.pi/2*(i%2)+ph*3+.2*i,4,'Z')@Matrix.Scale(s.ech,4);p=p+u*L
@@ -469,18 +480,18 @@ class Colosse:
     # ---------- fendu en deux
     def _coupe_off(s):
         if not getattr(s,'_act',False):return
-        s._act=False;s.tas.hide_render=True;s.regle('coupe',0.);s.regle('cendre',1.);s.regle('feu',s.f_fis);s.regle('oeil',s.f_oeil)
+        s._act=False;s.tas.hide_render=True;s._lame(None,0,0);s.regle('coupe',0.);s.regle('cendre',1.);s.regle('feu',s.f_fis);s.regle('oeil',s.f_oeil)
         for m in s._coupe['mo']:
             if 'neuf' in m:m['o'].hide_render=True
         for n in s.ob:s.ob[n].hide_render=False
-    _act=False;_tr=None;duree_tranche=2.4
+    _act=False;_tr=None;duree_tranche=2.6
     def _decoupe(s,angle):   # coupe une fois les blocs traversés par la lame, puis garde le résultat
         import bmesh
         cle=(round(angle,4),s.nom,round(s.k,4),s._temps());  # même pose, même coupe
         if s._coupe and s._coupe['cle'][0]==cle[0] and s._coupe['cle'][1]==s.nom and np.abs(s._coupe['M']-s.M['torse']).max()<.05 and np.abs(s._coupe['MD']-s.M['mainD']).max()<.08:return s._coupe
         if s._coupe:
             for m in s._coupe['neufs']:bpy.data.meshes.remove(m)
-        P0=(s.M['torse']@np.array([0,-.1,.35,1]))[:3];n=np.array([-math.sin(angle),0,math.cos(angle)]);mo=[];neufs=[];sec=getattr(s,'sec',None) or s._m_pierre(True);s.sec=sec
+        P0=(s.M['torse']@np.array([0,-.1,.35,1]))[:3];n=np.array([-math.sin(angle)*math.cos(PENTE),-math.sin(PENTE),math.cos(angle)*math.cos(PENTE)]);mo=[];neufs=[];sec=getattr(s,'sec',None) or s._m_pierre(True);s.sec=sec
         for nom,o in s.ob.items():
             if nom=='globe':mo.append(dict(o=o,M=s.M['tete']@_m(None,OE),c=(s.M['tete']@np.array([*OE,1]))[:3],r=.1,q=np.zeros((1,3)),g=int((s.M['tete']@np.array([*OE,1]))[:3]@n>P0@n)));continue
             M=s.M[s.os[nom]];V=np.array([v.co[:] for v in o.data.vertices]) if nom not in s.geo else s.geo[nom][0];W=V@M[:3,:3].T+M[:3,3];d=(W-P0)@n
@@ -497,18 +508,21 @@ class Colosse:
                         if isinstance(q,bmesh.types.BMFace):q.material_index=1;q.smooth=False
                 me=bpy.data.meshes.new('morceau');bm.to_mesh(me);bm.free();me.materials.append(s.pierre);me.materials.append(sec);me.set_sharp_from_angle(angle=.66);p=bpy.data.objects.new('morceau',me);p.color=o.color;s.col.objects.link(p);neufs.append(me);X=np.zeros(len(me.vertices)*3);me.vertices.foreach_get('co',X);X=X.reshape(-1,3)@M[:3,:3].T+M[:3,3];c=X.mean(0);mo.append(dict(o=p,M=M,c=c,r=np.linalg.norm(X-c,axis=1).mean(),q=(X-c)[::5],g=g,neuf=nom))
         # trajectoires : chaque bloc quitte sa moitié à son tour, tombe, rebondit une fois ou deux
-        r=np.random.default_rng(5);T=s.duree_tranche;ca,sa=math.cos(angle),math.sin(angle);u=np.array([ca,0,sa])*(-1 if sa>=0 else 1)
-        def groupe(g,t):   # glissement d'une moitié le long du plan
-            w=max(0,t-.20);d=(.5*3.4*w*w if g else -.5*.5*w*w);a=(.22 if g else -.10)*w*w*(-1 if u[0]<0 else 1);R=_eul((6*w*w*(1 if g else .5),math.degrees(a),0));piv=P0 if g else np.array([0,0,.3]);return _m(None,piv+u*d)@_m(R)@_m(None,-piv)
+        r=np.random.default_rng(5);nz=n[2];u=nz*n-np.array([0,0,1.]);u=u/np.linalg.norm(u) if nz<.999 else np.array([-1.,0,0]);ax=np.cross([0,0,1],[u[0],u[1],0] if nz>.05 else [-n[0],0,0]);ax/=np.linalg.norm(ax)
+        def groupe(g,t):   # les moitiés s'écartent d'un coup, puis celle du haut glisse le long du plan
+            w=max(0,t-.08);e=lisse(.03,.20,t);k=max(.0,nz)**.5
+            if g:d=n*(.13*e+.5*(1-k)*w*w)+u*(1.75*k*w*w);a=.24*w*w;piv=P0
+            else:d=-n*[1,1,0]*(.05*e+.4*(1-k)*w*w);a=-.07*w*w;piv=np.array([0,0,.3])
+            return _m(None,piv+d)@_m(np.array(Matrix.Rotation(a,3,Vector(ax))))@_m(None,-piv)
         for m in mo:
-            z=m['c'][2];m['lache']=.50+.50*r.random()+(.10+.22*(1-min(1,z/2.2)) if m['g']==0 else 0)+.10*min(1,np.abs((m['c']-P0)@n));m['ax']=r.standard_normal(3);m['ax']/=np.linalg.norm(m['ax']);m['om']=r.uniform(1.2,3.6)*(.5 if m['r']>.4 else 1);h=r.uniform(0,6.283);m['ec']=np.array([math.cos(h)*.5,math.sin(h)*.45-.25,.25*r.random()])*r.uniform(.5,1.6);al=r.random()
+            z=m['c'][2];m['lache']=.84+.42*r.random()+(.06+.26*(1-min(1,z/2.2)) if m['g']==0 else 0)+.08*min(1,np.abs((m['c']-P0)@n));m['ax']=r.standard_normal(3);m['ax']/=np.linalg.norm(m['ax']);m['om']=r.uniform(1.2,3.6)*(.5 if m['r']>.4 else 1);h=r.uniform(0,6.283);m['ec']=np.array([math.cos(h)*.5,math.sin(h)*.45-.25,.25*r.random()])*r.uniform(.5,1.6);al=r.random()
             tl=m['lache'];A=groupe(m['g'],tl);c0=(A@np.r_[m['c'],1])[:3];v=(c0-(groupe(m['g'],tl-.02)@np.r_[m['c'],1])[:3])/.02+m['ec'];chute=lambda zs:(v[2]+math.sqrt(max(0,v[2]**2+2*G9*max(0,c0[2]-zs))))/G9;af=m['om']*(chute(.5*m['r'])+.17);q=m['q']@A[:3,:3].T@np.array(Matrix.Rotation(af,3,Vector(m['ax']))).T   # orientation finale : hauteur exacte de repos
-            d0=math.hypot(c0[0]+v[0]*.5-P0[0],c0[1]+v[1]*.5-P0[1]);zs=min(c0[2],-q[:,2].min()-.03+.85*max(0,1-d0/1.7)*min(1,max(0,tl-.5)/.5+.3*al-.15));m.update(A=A,c0=c0,v=v,zs=zs,th=chute(zs),af=af,al=al)
+            d0=math.hypot(c0[0]+v[0]*.5-P0[0],c0[1]+v[1]*.5-P0[1]);zs=min(c0[2],-q[:,2].min()-.03+.85*max(0,1-d0/1.7)*min(1,max(0,tl-.85)/.5+.3*al-.15));m.update(A=A,c0=c0,v=v,zs=zs,th=chute(zs),af=af,al=al)
         s._coupe=dict(cle=cle,mo=mo,neufs=neufs,groupe=groupe,M=s.M['torse'].copy(),MD=s.M['mainD'].copy(),P0=P0,n=n,coupes={m.get('neuf') for m in mo});return s._coupe
     def tranche(s,k,angle=.75):
         """k 0..1 sur duree_tranche secondes : trait de lumière, glissement, effondrement. angle : inclinaison du coup en radians (0 = horizontal, pi/2 = vertical), lue sur la pose en cours."""
-        s._coupe_off();C=s._decoupe(angle);s._act=True;s._tr=(k,angle);t=k*s.duree_tranche;G=C['groupe'];s.regle('coupe',1.5*lisse(0,.05,t)*(1-.35*lisse(.15,.5,t))*(1-.85*lisse(.7,2.0,t)));f=(1.25-1.25*lisse(.5,1.9,t))*s.f_fis;s.regle('feu',f)
-        s.regle('oeil',s.f_oeil*(1-lisse(.25,.75,t))*(1 if t<.2 else .6+.4*math.sin(t*61)));s._eclaire(1-lisse(.1,.6,t));pts=[]
+        s._coupe_off();C=s._decoupe(angle);s._act=True;s._tr=(k,angle);t=k*s.duree_tranche;G=C['groupe'];q=lisse(0,.04,t)*(1-.25*lisse(.2,.6,t))*(1-.88*lisse(1.05,2.3,t));s.regle('coupe',1.5*q);f=(1.-.35*lisse(0,.2,t)-.65*lisse(.7,2.1,t))*s.f_fis;s.regle('feu',f)
+        s.regle('oeil',s.f_oeil*(1-lisse(.25,.75,t))*(1 if t<.2 else .6+.4*math.sin(t*61)));s._eclaire(1-lisse(.1,.6,t));s._lame(C,300*q*(1-lisse(.9,1.5,t)),t);pts=[]
         for n,o in s.ob.items():o.hide_render=n in C['coupes'] or n=='globe' and t>.75
         for m in C['mo']:
             o=m['o'];o.hide_render=o.hide_render and 'neuf' not in m;tl=m['lache']
@@ -524,11 +538,14 @@ class Colosse:
             if t>tl+m['th']:e=1-.42*m['al']*lisse(0,1.3,t-tl-m['th']);X=_m(None,[c[0],c[1],c[2]-(1-e)*max(0,c[2])])@np.diag([e,e,e,1.])@_m(None,-c)@X   # s'effrite en touchant le sol
             m['X']=X;o.matrix_world=s.monde@Matrix(X)@(Matrix.Scale(s.r_oeil,4) if o is s.ob['globe'] else Matrix())
         W=np.array(s.monde);D_={};[D_.setdefault(m.get('neuf') or next(n for n,o in s.ob.items() if o is m['o']),m) for m in C['mo']]
+        def ancre(os_,d):
+            L=[m for n,m in ((m.get('neuf') or next(n for n,o in s.ob.items() if o is m['o']),m) for m in C['mo']) if n==('fers' if os_=='avD' else 'torse_g')];q=(s.M[os_]@np.array([*d,1.]))[:3];m=min(L,key=lambda m:np.linalg.norm(m['c']-q));return (W@m['X']@np.array([*d,1.]))[:3]
+        s._pend(s._temps(),ancre)
         def pts(src):return np.array([(W@D_[n]['X']@np.r_[v,1.])[:3] for n,v in src])
         s._tombe(s._temps()+t*.35,1.2*lisse(.2,.6,t),(pts(s.src_c),pts(s.src_g)));s.regle('cendre',1+.9*lisse(.6,2.2,t));q=lisse(.85,2.4,t);s.tas.hide_render=q<=0;P0=C['P0'];s.tas.matrix_world=s.monde@Matrix.Translation((P0[0]+.1,P0[1]+.25,-.02))@Matrix.Diagonal((.55+.45*q,.55+.45*q,.62*q+.001,1));L=[]
         for i in range(12):
-            u=(t-.45-.07*i)/2.2
-            if u>0:a=i*2.4;R=(.25+1.7*(1-math.exp(-2.6*u)))*(.5+.5*(i%3)/2);c=s.monde@Vector((P0[0]+R*math.cos(a),P0[1]+R*math.sin(a),max(.35,(2.6-.16*i)*math.exp(-3.5*u)+.30+.35*u)));L.append((c,.6+1.3*(1-math.exp(-2.5*u)),.75*min(1,u*6)*(1-.55*u),i,u*3))
+            u=(t-1.05-.06*i)/2.2
+            if u>0:a=i*2.4;R=(.25+1.7*(1-math.exp(-2.6*u)))*(.5+.5*(i%3)/2);c=s.monde@Vector((P0[0]+R*math.cos(a),P0[1]+R*math.sin(a),max(.35,(2.6-.16*i)*math.exp(-3.5*u)+.30+.35*u)));L.append((c,.6+1.3*(1-math.exp(-2.5*u)),.40*min(1,u*6)*max(0,1-.9*u),i,u*3))
         s._nuages(L)
 # ======================= APERÇUS =======================
 def _salle():   # salle sombre d'essai : lumière froide d'en haut et de derrière, braise par en dessous
@@ -551,6 +568,10 @@ def _vue(c,v,braise):   # place le Colosse et la caméra pour une vue
     elif v=='profil':c.pose('debout').place((0,0,0),1.35);camera((0,-10.5,2.1),(0,0,2.25),42)
     elif v=='frappe':c.pose('frappe',.34).place((0,.3,0),.08);c.fissures(1.5);c.oeil(2.,1.);camera((.95,-5.0,.42),(-.30,-1.2,1.62),25,(-.5,-2.0,.9),5.6)
     elif v=='fendu':c.pose('bloque').place((0,0,0),0);c.fissures(1.25);c.oeil(1.5,1.);c.tranche(.35,.80);camera((.4,-7.4,.75),(0,0,2.15),31)
+    elif v.startswith('dos0'):   # comme le plan 20 : derrière l'épaule du combattant
+        t=int(v[3:])/10;c.pose('arme').place((.15,0,0),0);c.fissures(1.6);c.oeil(3,1);c.tranche(t/c.duree_tranche,.62);_humain((0,-3.6,0),math.pi);camera((-1.55,-7.6,.55),(.10,-1.4,2.35),25)
+    elif v.startswith('vo'):   # caméra à centre + direction * 2,2 : vo0_dort, vo1_dort, vo1_debout...
+        o,n=v[2:].split('_',1);c.pose(n).place((0,0,0),0);c.oeil(.2+1.3*float(o),float(o));c.fissures(.3);e,d,h=c.vue_oeil();camera(e+d*2.2,e,58,e,2.8);aire(e+Vector((-1.6,-.6,1.8)),e,.6,1.,(.62,.78,1),42);print('oeil',e,d)
     elif v=='chute':c.pose('bloque').place((0,0,0),0);c.fissures(1.25);c.tranche(.55,.80);camera((.4,-7.4,.75),(0,0,2.0),31)
     elif v=='fin':c.pose('bloque').place((0,0,0),0);c.fissures(1.25);c.tranche(1,.80);camera((.4,-7.4,.75),(0,0,1.6),31)
     elif v=='tete':c.pose('rugit').place();c.oeil(2,1);c.fissures(1.3);e=c.point('tete',(0,-.3,.3));camera(e+Vector((.55,-2.6,-.45)),e+Vector((0,0,.0)),48,e,5.6)

@@ -76,9 +76,18 @@ def _grain():
     r=np.random.default_rng(7);h,w=H+256,W+256;a=gaussian_filter(r.normal(0,1,(h,w)).astype(F4),.75);b=gaussian_filter(r.normal(0,1,(h,w)).astype(F4),1.6);g=a/a.std()*.8+b/b.std()*.45;return g.astype(F4)
 @functools.lru_cache(1)
 def _vignette():x,y=grille();d=np.sqrt(((x-W*.5)/(W*.80))**2+((y-H*.46)/(H*.64))**2);return (1-.50*lisse(.42,1.18,d)).astype(F4)
-def etalonne(x,i=0,force=1.,halo=1.,grain=1.,vignette=1.,nettete=.8):
-    """Rendu cinéma. i = numéro d'image (grain). Une petite image est d'abord agrandie et accentuée ; une image déjà en 1080x1920 garde sa netteté."""
+def nuit(x,k=.7,brume=.6,expo=1.):
+    """Plonge une salle trop claire dans le froid et l'ombre : enlève le voile gris, creuse les noirs, garde la braise vive et la peau naturelle. k, brume 0 à 1 ; expo : lumière générale avant."""
+    if k<=0 and expo==1:return x
+    p=taille(x,W//8,H//8,Image.BOX)*F4(expo);v=taille(flou(p.min(-1),9)*F4(.62*brume),W,H,Image.BILINEAR);o=np.empty((H,W,3),F4);fr=np.array([.93,1.,1.10],F4)
+    for s in bandes():
+        y=x[s]*F4(expo);w=lisse(.05,.42,y[...,0]-y[...,2]).astype(F4);q=(1-w*F4(.9))*F4(k);a=(v[s]*(1-w*F4(.75)))[...,None]   # w : ce qui est chaud (braise, feu, peau) est moins touché
+        y=np.clip((y-a)/(1-a*F4(.55)),0,1);l=np.clip(lum(y),1e-4,1);g=np.exp(np.log(l)*(q*F4(.62)))*(1-q*F4(.16));z=y*g[...,None];z=z*(1+(fr-1)*(q*F4(.9))[...,None]);o[s]=z*(1+F4(.22*k)*lisse(.38,.7,y[...,0]-y[...,2]))[...,None].astype(F4)
+    return o
+def etalonne(x,i=0,force=1.,halo=1.,grain=1.,vignette=1.,nettete=.8,nuit_=0.,brume=.6,expo=1.):
+    """Rendu cinéma. i = numéro d'image (grain). Une petite image est d'abord agrandie et accentuée ; une image déjà en 1080x1920 garde sa netteté. nuit_, brume, expo : voir nuit()."""
     x=agrandit(np.clip(x,0,1),nettete=nettete) if x.shape[:2]!=(H,W) else x
+    x=nuit(x,nuit_,brume,expo)
     p=taille(x,W//4,H//4,Image.BOX);p=np.clip(p,0,1)**2;m=p.max(-1);chaud=np.clip((p[...,0]-2.2*p[...,2]-.02)/(m+.02)*1.5,0,1)*lisse(.34,.85,m)   # ce qui est braise
     b=p*chaud[...,None];n=p*(lisse(.42,.95,m)*(1-.6*chaud))[...,None];lb=lum(b)
     hb=sum(w*flou(lb,s) for s,w in((2.5,.55),(9,.50),(34,.55)));hn=.30*flou(n,3)+.24*flou(n,14)+.14*flou(n,45)
@@ -127,6 +136,12 @@ def secousse(x,t,force=1.,graine=0,duree=.55,file=True):
     if abs(dx)+abs(dy)<.3:return x
     e=decalage(t+1/48,force,graine,duree);v=(e[0]-dx,e[1]-dy);L=math.hypot(*v)
     return flou_direction(x,math.atan2(v[1],v[0]),min(.35,L/260*.8),avant=(dx,dy,r)) if file and L>12 else bouge(x,dx,dy,r)
+def lueur(x,k,centre=(W/2,H*.45),t=0.):
+    """Montée de lumière de braise qui envahit l'image depuis un point : k 0 à 1. Les formes passent en contre-jour avant d'être avalées."""
+    if k<=0:return x
+    r,a=polaire(centre[0]/4,centre[1]/4,W//4,H//4);r=r/(H/4);f=bruit(512,128,20,71,3,True)[np.clip(r*90-t*60,-1e6,1e6).astype('i4')%128,(a*512).astype('i4')%512]   # rayons irréguliers
+    v=k**1.6*(1.25*np.exp(-(r/(.10+.42*k))**1.35)+.55*k*np.exp(-(r/(.25+.9*k))**2)*(.55+.9*f));v=taille(v,W,H,Image.BILINEAR);l=_rampe(v,[(0,(0,0,0)),(.25,(.30,.055,.008)),(.55,(.92,.34,.065)),(.95,(1,.60,.20)),(1.6,(1,.86,.58))])
+    y=np.clip(x,0,1);return ecran(y+(y*y-y)*F4(.55*k),l)   # l'image se contraste pendant que la lumière monte
 def _rayons(r,a,n,graine,r0,larg,nb=8192):
     """Pointes qui convergent vers un point. Renvoie (distance en px à l'intérieur d'une pointe, force de cette pointe). r0=(min,max) : rayon où naît la pointe ; larg : demi-largeur en radians."""
     g=np.random.default_rng(graine);R=np.full(nb,9e3,F4);V=np.zeros(nb,F4);an=(np.arange(nb)+.5)/nb*2*np.pi;t=(np.arange(n)+g.uniform(-.48,.48,n))/n*2*np.pi;w=larg*(.12+.88*g.random(n)**2.6);q=g.uniform(*r0,n);v=g.uniform(.35,1,n)
@@ -182,9 +197,13 @@ def _eclats(cx,cy,graine,n=120):
     for q in np.sort(g.random(n)):
         a=g.uniform(0,6.283);r=H*(.07+.60*q);z=(6+105*q**2.2)*g.uniform(.35,1.2);x,y=cx+math.cos(a)*r,cy+math.sin(a)*r;u=g.uniform(1.3,3.4);t=a+g.normal(0,.22);P=[(u*z,0),(.15*z,.55*z*g.uniform(.4,1)),(-.7*z,.2*z),(-.35*z,-.45*z*g.uniform(.4,1))];c,s=math.cos(t),math.sin(t);P=[(x+c*p-s*v,y+s*p+c*v) for p,v in P];d.polygon(P,fill=255);o=(x-c*.05*z,y-s*.05*z);f.polygon([P[2],P[3],P[0],o],fill=int(255*g.uniform(.45,1)))
     return np.asarray(m,F4)/255,np.asarray(e,F4)/255
-def impact(x,n=5,centre=(W/2,H*.47),graine=0,seul=None):
-    """Suite de n (3 à 6) images d'impact dessinées à partir de l'image : encre, négatif, braise, éclats, contours de braise. La lumière ne monte qu'une fois dans toute la suite ; garder chaque image 2 fois (à 24 i/s). seul=j : ne calcule que l'image j."""
-    cx,cy=centre;r,a=polaire(cx,cy);l=lum(x);tr,ma,co=_encre(l);po=_poils(cx,cy,graine+5);rn=r/H;X,Y=grille()
+def _sujet(x,centre):
+    """Où regarder : ce qui brûle ou a une couleur chaude, et les alentours du choc. Le décor autour sera simplifié (0 à 1)."""
+    p=taille(x,W//4,H//4,Image.BOX);c=lisse(.10,.45,p[...,0]-p[...,2]);X,Y=grille(W//4,H//4);a=flou(c,11);a=np.clip(a/max(.12,float(np.percentile(a,98))),0,1);b=np.exp(-((X-centre[0]/4)/88)**2-((Y-centre[1]/4)/110)**2);return taille(lisse(.14,.52,np.maximum(a,b*.9)),W,H).astype(F4)
+def impact(x,n=5,centre=(W/2,H*.47),graine=0,seul=None,decor=.3,gros=0.):
+    """Suite de n (3 à 6) images d'impact dessinées à partir de l'image : encre, négatif, braise, éclats, contours de braise. La lumière ne monte qu'une fois dans toute la suite ; garder chaque image 2 fois (à 24 i/s). seul=j : ne calcule que l'image j. decor : ce qui reste du décor derrière le sujet (0 à 1) ; gros : simplifie le dessin (0 à 4, pour un plan large chargé)."""
+    cx,cy=centre;r,a=polaire(cx,cy);l=lum(x);sj=_sujet(x,centre);u_=l[::8,::8];w_=sj[::8,::8];ombre=float((u_*w_).sum()/w_.sum())<float((u_*(1-w_)).sum()/(1-w_).sum())-.02   # sujet plus sombre que le décor : il reste une silhouette d'encre
+    sj=decor+(1-decor)*sj;fd=flou(l,9);fd=fd+(1-fd)*F4(.30) if ombre else fd*F4(.45);tr,ma,co=_encre(gaussian_filter(l,gros)*sj+fd*(1-sj) if gros else l*sj+fd*(1-sj),s=1.15+.35*gros);co=co*sj*sj;po=_poils(cx,cy,graine+5);rn=r/H;X,Y=grille()
     net=lambda v,s,p:np.clip((v-s)*p+.5,0,1)
     def R(n,g,r0,la,sec):d,_=_rayons(r,a,n,graine+g,(H*r0[0],H*r0[1]),la);return np.clip((d+(po-.62)*sec*np.clip(rn*3,.3,1.6))*.55+.5,0,1)
     R1=R(46,1,(.08,.50),.105,60);R2=R(80,2,(.17,.60),.026,34)
@@ -192,9 +211,9 @@ def impact(x,n=5,centre=(W/2,H*.47),graine=0,seul=None):
     pap,enc=np.array([.93,.915,.885],F4),np.array([.016,.015,.020],F4)
     def teinte(v,g):b=taille(_papier(graine+g),W,H,Image.BILINEAR)*.016;return np.clip(enc+(pap-enc)*v[...,None]+b[...,None],0,1).astype(F4)
     def encre():   # fond noir : contours et lumières taillés en blanc
-        v=np.maximum(ligne,clair*trait);return teinte(np.maximum(v*(1-R1),R2*(1-R1)),0)
+        v=np.maximum(ligne,(1-demi)*(1-.0*ligne)) if ombre else np.maximum(ligne,clair*trait);return teinte(np.maximum(v*(1-R1),R2*(1-R1)),0)
     def negatif(dx=0,dy=0,z=1.,ro=0.):   # papier clair, sujet en masses noires, grands coups de pinceau
-        v=trait*demi;v=1-v if l[::8,::8].mean()<.42 else v;v=np.minimum(v,1-R1);v=np.maximum(v,R2*(rn>.2));v=np.minimum(v,1-_taches(cx,cy,graine+9))
+        v=trait*demi;v=v if ombre else 1-v;v=np.minimum(v,1-R1);v=np.maximum(v,R2*(rn>.2));v=np.minimum(v,1-_taches(cx,cy,graine+9))
         return teinte(v if z==1 else bouge(v,dx,dy,ro,z),1)
     def braise():   # trois tons de feu soufflés depuis le choc
         f=lum(flou_zoom(x,centre,.6,.12));p=f[::8,::8];b0,b1=np.percentile(p,4),np.percentile(p,97);f=np.clip((f-b0)/(b1-b0+1e-3),0,1);f=(f*.70)*(.25+.75*trait)+.46*np.exp(-(rn/.15)**2)+.30*R1*np.exp(-rn*1.7)+.26*R2*np.exp(-rn);f=f+(po-.5)*.10*np.clip(rn*4,0,1)
@@ -344,6 +363,13 @@ LETTRES={
 'N':([[(-8,-10),(156,-10),(128,90),(116,260),(116,880),(76,1030),(34,880),(34,70)],[(30,-8),(162,-8),(384,760),(384,1120),(332,1000)],[(326,120),(288,2),(432,-14),(384,120),(384,1120),(326,900)]],[],424),
 'D':([[(-6,-8),(214,0),(322,84),(378,240),(386,500),(378,760),(322,916),(214,1000),(-6,1010),(22,930),(22,70)]],[[(150,84),(196,90),(238,150),(258,268),(260,500),(258,732),(238,850),(196,910),(150,916)]],414),
 'R':([[(-6,-8),(222,0),(318,76),(350,194),(350,330),(310,448),(226,522),(150,540),(150,900),(168,990),(-6,1010),(22,930),(22,70)],[(150,516),(256,496),(330,700),(384,930),(462,1124),(318,1050),(262,900),(206,700)]],[[(150,82),(192,86),(220,138),(230,212),(230,316),(216,400),(186,452),(150,462)]],404)}
+def yeux_statues(x,k=1.,masque=None,t=0.):
+    """Renforce les petits yeux de braise déjà présents dans l'image 3D (statues au loin) : chaque petit point chaud gagne un cœur vif et un halo. Les grandes flammes et le Chevalier (masque) ne changent pas."""
+    if k<=0:return x
+    p=taille(x,W//2,H//2,Image.BOX);c=np.clip(p[...,0]-p[...,2]*1.1-.10,0,1)*p[...,0];g=np.clip(c-2.2*gaussian_filter(c,9)-.03,0,None)
+    if masque is not None:g=g*(1-np.clip(taille(flou(masque.astype(F4),4),W//2,H//2)*3,0,1))
+    g=g*np.clip(1-3.5*gaussian_filter((c>.25).astype(F4),14),0,1);v=k*(1+.10*math.sin(t*17)+.07*math.sin(t*29+1))   # rien près des grandes flammes
+    a=np.clip(gaussian_filter(g,1.3)*5*v,0,1);h=np.clip(gaussian_filter(g,5)*9*v+flou(g,16)*16*v,0,.8);l=a[...,None]*np.array([1,.72,.36],F4)+h[...,None]*BRAISE;return ecran(x,taille(l,W,H,Image.BILINEAR))
 def _dessin(mot,larg,haut,sur=3,esp=30,pad=80):
     """Dessine le mot avec les lettres maison -> masque float (haut+marges, W)"""
     tot=sum(LETTRES[c][2] for c in mot)+esp*(len(mot)-1);ex,ey=larg/tot,haut/1000;h=haut+2*pad+int(haut*.1);m=Image.new('L',(W*sur,h*sur),0);d=ImageDraw.Draw(m);x=(W-larg)/2;B=[]

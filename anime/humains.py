@@ -28,12 +28,13 @@ def melange(N,L,k,a,b,mode='MIX'):
         else:n.inputs[i].default_value=(*v,1) if isinstance(v,tuple) and len(v)==3 else v
     return n.outputs[2]
 def valeur(N,v=0.):n=nd(N,'Value');n.outputs[0].default_value=v;return n.outputs[0]
-SUIE=(.022,.020,.019)
+def nd_borne(N,L,x):q=nd(N,'Clamp');L.new(x,q.inputs[0]);return q.outputs[0]
 def m_peau(nom,tex):   # peau : photo + pores + gras + suie ; renvoie (matière, réglage de la suie)
     m,N,L,b=mat(nom,Subsurface_Weight=.55,Subsurface_Scale=.0055,Specular_IOR_Level=.42,Coat_Weight=.10,Coat_Roughness=.28);b.inputs['Subsurface Radius'].default_value=(1,.32,.16)
     t=img(N,tex+'-peau.jpg');t.interpolation='Cubic';r=img(N,tex+'-peau-r.jpg',False);r.interpolation='Cubic';c=nd(N,'SeparateColor');L.new(r.outputs[0],c.inputs[0]);su=valeur(N);uv=nd(N,'TexCoord').outputs['UV']
-    k=plage(N,L,calc(N,L,'ADD',c.outputs[2],calc(N,L,'MULTIPLY',su,.8)),.98,1.22,0,.93,True);L.new(melange(N,L,k,t.outputs[0],SUIE),b.inputs['Base Color'])
-    L.new(calc(N,L,'ADD',calc(N,L,'MULTIPLY',c.outputs[1],.84),calc(N,L,'MULTIPLY',k,.35)),b.inputs['Roughness'])
+    # suie : voile gris-brun translucide (joues, front, arête du nez) ; la peau ne perd jamais plus de 45 % de sa clarté
+    k=calc(N,L,'MULTIPLY',plage(N,L,c.outputs[2],.34,.80,.10,1.,True),nd_borne(N,L,su));gr=bruit(N,L,uv,26.,6.,.7);k=calc(N,L,'MULTIPLY',k,plage(N,L,gr,.30,.68,.45,1.));L.new(melange(N,L,1.,t.outputs[0],melange(N,L,k,(1.,1.,1.),(.60,.555,.53)),'MULTIPLY'),b.inputs['Base Color'])
+    L.new(calc(N,L,'ADD',calc(N,L,'MULTIPLY',c.outputs[1],.84),calc(N,L,'MULTIPLY',k,.16)),b.inputs['Roughness'])
     v=nd(N,'TexVoronoi');v.inputs['Scale'].default_value=620;L.new(uv,v.inputs['Vector']);p=relief(N,L,b,c.outputs[0],.55,.0011);relief(N,L,b,plage(N,L,v.outputs['Distance'],0,.45),.16,.0005,p);return m,su
 BRAISE=(1.,.20,.025)
 def m_oeil(nom,tex,clair=1.,teinte=(1,1,1)):   # blanc de l'oeil + iris qui peut s'allumer ; renvoie (matière, réglage de la braise)
@@ -86,10 +87,10 @@ def m_cuir(nom,tex,clair=.5,norme=None):
     return m
 # --- expressions : mélange de déformations du visage
 EXPR={'neutre':{'grand':.22},
- 'peur':{'grand':.95,'hautsourcil':.55,'triste':1.,'bouche':.16,'retrait':.35,'cou':.45,'narine':.5,'baisse':.25},
+ 'peur':{'grand':1.75,'hautsourcil':.80,'triste':1.05,'fache':.30,'bouche':.30,'oh':.10,'retrait':.08,'cou':.40,'narine':.5},
  'cri':{'bouche':.88,'plisse':.35,'fache':.75,'nezplisse':.75,'retrait':.40,'cou':.8,'grimace':.55,'narine':.6,'baisse':.35},
  'rage':{'fache':1.05,'plisse':.35,'nezplisse':1.,'grimace':.55,'retrait':.4,'baisse':.45,'cou':.8,'narine':.8,'bouche':.12},
- 'epuise':{'ferme':.34,'triste':.45,'bouche':.10,'moue':.15},
+ 'epuise':{'ferme':.16,'triste':.45,'bouche':.10,'moue':.15},
  'yeux_fermes':{'ferme':1.},
  'ironique':{'sourireG':.75,'sourire':.12,'hautsourcilG':.40,'plisseG':.35,'plisse':.15},
  'surprise':{'grand':.85,'hautsourcil':.95,'bouche':.30,'oh':.15,'narine':.2}}
@@ -148,23 +149,50 @@ class Humain(Corps):
         for v in getattr(s,'v_braise',[]):v.default_value=k
         for l in getattr(s,'lampes',[]):l.data.energy=.0035*k;l.hide_render=k<=0
         return s
-    DESSUS=()   # pièces qui pendent devant les jambes (manteau, cape) : elles ne les traversent jamais
+    DESSUS=();MOU={};SUIT={}   # DESSUS : pièces qui pendent devant les jambes (manteau, cape) et ne les traversent jamais ; MOU : tissus dont les plis d'épaule et de coude sont adoucis ; SUIT : pièce cousue -> tissu qui la porte
+    def _repere(s,S,f,v0):   # repère local de chaque point d'une maille
+        c=np.cross(S[f[:,2]]-S[f[:,0]],S[f[:,3]]-S[f[:,1]]);n=np.stack([np.bincount(f.ravel(),np.repeat(c[:,a],4),len(S)) for a in range(3)],1);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12);t=S[v0]-S;t-=(t*n).sum(1,keepdims=True)*n;t/=np.maximum(np.linalg.norm(t,axis=1,keepdims=True),1e-12);return np.stack([t,np.cross(n,t),n],2)
+    def _souple(s,k,o,tours):   # lisse la déformation, pas le relief : évite les pincements des bras levés
+        from scipy.sparse import coo_matrix,identity
+        if k not in s._mou:
+            f=np.asarray(s.m[k]['F'])[:,:,0];V=s.m[k]['V'];n=len(V);e=np.concatenate([f[:,[q,(q+1)%4]] for q in range(4)]);e=e[e[:,0]!=e[:,1]];A=coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(n,n)).tocsr();A.data[:]=1;g=np.maximum(np.asarray(A.sum(1)).ravel(),1);L=(identity(n)*.35+coo_matrix((.65/g,(range(n),range(n))),(n,n))@A).tocsr();v0=np.arange(n);v0[e[:,0]]=e[:,1];S=V
+            for _ in range(tours):S=L@S
+            s._mou[k]=(f,L,v0,np.einsum('nji,nj->ni',s._repere(S,f,v0),V-S))
+        f,L,v0,D_=s._mou[k];S=o
+        for _ in range(tours):S=L@S
+        return S+np.einsum('nij,nj->ni',s._repere(S,f,v0),D_)
     def peau(s,G,P,k,visage=None):
         o=super().peau(G,P,k,visage)
+        if not hasattr(s,'_n0'):s._n0={};s._dep={};s._lie={};s._mou={}
+        V=s.m[k]['V'];o0=o
+        if k in s.MOU:o=s._souple(k,o,s.MOU[k]);s._dep[k]=o-o0
+        if k in s.SUIT and s.SUIT[k] in s._dep:   # même déplacement que le tissu qui porte la pièce
+            if k not in s._lie:
+                from scipy.spatial import cKDTree
+                d,i=cKDTree(s.m[s.SUIT[k]]['V']).query(V,3);w=1/np.maximum(d,1e-4);s._lie[k]=(i,(w/w.sum(1,keepdims=True))*np.clip(1-(d[:,:1]-.02)/.03,0,1))
+            i,w=s._lie[k];return o+(s._dep[s.SUIT[k]][i]*w[...,None]).sum(1)
         if k not in s.DESSUS:return o
-        if not hasattr(s,'_n0'):s._n0={}
-        V=s.m[k]['V'];J=[(a+c,e+c) for c in('.L','.R') for a,e in(('upperleg01','lowerleg01'),('lowerleg01','foot'))]
+        J=[(a+c,e+c) for c in('.L','.R') for a,e in(('upperleg01','lowerleg01'),('lowerleg01','foot'))]
         if k not in s._n0:   # au repos : direction de chaque point autour de la jambe, et épaisseur du pantalon de ce côté
             from scipy.spatial import cKDTree
             s._n0[k]=[];b=s.m['bas']['V']
             for a,e in J:
                 A=s.h[s.i[a]];d=s.h[s.i[e]]-A;L=np.linalg.norm(d);d=d/L;f=np.cross(d,[1.,0,0]);f/=np.linalg.norm(f);g=np.cross(d,f);S_=1 if a[-1]=='L' else -1
                 def cyl(X):q=X-A;z=q@d;q=q-z[:,None]*d;h=np.linalg.norm(q,axis=1);n=q/np.maximum(h,1e-6)[:,None];return np.c_[z,.09*(n@f),.09*(n@g)],h,n
-                Cb,hb,_=cyl(b[b[:,0]*S_>.004]);Cv,hv,n=cyl(V);r=np.median(hb[cKDTree(Cb).query(Cv,5)[1]],1);s._n0[k].append((n,np.minimum(r+.010,np.maximum(hv,.02))))
-        y0=s.h[s.i['upperleg01.L']][1]
-        for (a,e),(n0,r) in zip(J,s._n0[k]):   # un point entré dans la jambe ressort par le côté où il était
-            A=P[s.i[a]];d=P[s.i[e]]-A;u=((o-A)@d)/(d@d);q=o-A-np.clip(u,0,1)[:,None]*d;h=np.linalg.norm(q,axis=1);j=np.where((h<r)&(u>-.05)&(u<1.05)&(V[:,1]<y0+.03))[0]
-            if len(j):n=n0[j]@G[s.i[a]].T;b=(q[j]*n).sum(1);o[j]+=n*(np.sqrt(np.maximum(b*b+r[j]**2-h[j]**2,0))-b)[:,None]
+                Cb,hb,_=cyl(b[b[:,0]*S_>.004]);Cv,hv,n=cyl(V);r=hb[cKDTree(Cb).query(Cv,8)[1]].max(1);s._n0[k].append((n,np.minimum(r+.016,np.maximum(hv,.02)+.022*np.clip((s.h[s.i['upperleg01.L']][1]-.12-V[:,1])/.2,0,1))))
+            e=np.concatenate([np.asarray(s.m[k]['F'])[:,[q,(q+1)%4],0] for q in range(4)]);s._n0[k+'/e']=(e[:,0],e[:,1],np.maximum(np.bincount(e.ravel(),minlength=len(V)),1))
+        y0=s.h[s.i['upperleg01.L']][1];e0,e1,nb=s._n0[k+'/e'];b0=o.copy()
+        def sort(o):   # un point entré dans la jambe ressort par le côté où il était
+            for (a,e),(n0,r) in zip(J,s._n0[k]):
+                A=P[s.i[a]];d=P[s.i[e]]-A;u=((o-A)@d)/(d@d);c=a[-2:];f1=P[s.i['lowerleg01'+c]]-P[s.i['upperleg01'+c]];f2=P[s.i['foot'+c]]-P[s.i['lowerleg01'+c]];pli=max(0,1-f1@f2/np.linalg.norm(f1)/np.linalg.norm(f2));r=r+.045*min(1,pli*1.6)*np.exp(-((u-(1 if 'upper' in a else 0))/.22)**2);q=o-A-np.clip(u,0,1)[:,None]*d;n=n0@G[s.i[a]].T;b=(q*n).sum(1);pe=(q*q).sum(1)-b*b;so=np.sqrt(np.maximum(r*r-pe,0));j=np.where((pe<r*r)&(b<so)&(b>-.15)&(u>-.2)&(u<1.2)&(V[:,1]<y0+.03))[0]
+                if len(j):o[j]+=n[j]*(so-b)[j][:,None]
+            return o
+        o=sort(o)
+        for _ in range(2):   # le tissu voisin suit : pas de trou ni de marche
+            D_=o-b0
+            for _ in range(7):M=np.stack([np.bincount(e0,D_[e1,c],len(V))+np.bincount(e1,D_[e0,c],len(V)) for c in range(3)],1)/nb[:,None];D_=.3*D_+.7*M
+            o=sort(b0+D_)
+        s._dep[k]=o-o0
         return o
     def place(s,mv,T,pos=(0,0,0),cap=0.,plus=None,visage=None,ancre=None,echelle=1.,t=None):
         """Comme Corps.place ; visage : nom, (nom, force) ou dict ; t : temps en secondes, pour les clignements et les micro-mouvements des yeux (None = aucun)."""
@@ -186,6 +214,7 @@ class Humain(Corps):
         M=s.attache('head');e=(s.yeux['l'][0]+s.yeux['r'][0])/2;R=M.to_3x3();return M@Vector(B(e+[0,-.03,0])),(R@Vector((0,-1,0))).normalized(),(R@Vector((0,0,1))).normalized()
 class Noe(Humain):
     """Noé, 20 ans. sac=True : avec son gros sac à dos de porteur."""
+    MOU={'haut':14};SUIT={'poche':'haut','sangles':'haut','cordons':'haut'}
     FICHIER='h-noe'
     def __init__(s,sac=True):
         pe,su=m_peau('noe-peau','h-noe');GR=(.040,.043,.050);co=dict(grain=1100.,chine=.55,velours=.30);M={'corps':pe,'dents':m_dents(),'langue':mat('langue',Base_Color=(.42,.13,.12),Roughness=.25,Subsurface_Weight=.3,Subsurface_Scale=.004)[0],'cils':m_poil('noe-cils',(.008,.007,.007),alpha='h-cils.png')}
@@ -195,9 +224,9 @@ class Noe(Humain):
 ARMURE=[(0.,(.16,.15,.145),1.)]
 class Victor(Humain):
     """Victor, 28 ans, chef d'équipe : manteau tactique clair, plastron léger."""
-    FICHIER='h-victor';DESSUS=('manteau','cuirs')
+    FICHIER='h-victor';DESSUS=('manteau',);MOU={'manteau':14};SUIT={'pieces':'manteau','cuirs':'manteau'}
     def __init__(s):
-        pe,su=m_peau('victor-peau','h-victor');BE=(.33,.29,.235);co=dict(grain=1500.,chine=.16,trame=True,velours=.15,rug=.78,salete=(.16,.13,.10),sale=.35);M={'corps':pe,'dents':m_dents(),'langue':mat('langue',Base_Color=(.42,.13,.12),Roughness=.25)[0],'cils':m_poil('victor-cils',(.018,.012,.009),alpha='h-cils.png'),'haut':m_tissu('sous-pull',(.030,.032,.036),grain=1300.,chine=.35,velours=.2),'plaques':m_plaque('plaques',(.20,.19,.18)),'bas':m_tissu('pantalon-v',(.045,.042,.038),grain=1500.,chine=.2,trame=True,velours=.1,rug=.8,plis=.5),'manteau':m_tissu('manteau',BE,**co),'pieces':m_tissu('pieces',tuple(.92*x for x in BE),couture=True,**co),'cuirs':m_tissu('cuirs',(.060,.036,.022),grain=900.,chine=.2,velours=0.,rug=.46,sale=.4),'metal':m_metal('boucles',[(0.,(.10,.10,.10),1.),(.3,(.42,.38,.31),1.)],.3),'chaussures':m_cuir('bottes-v','h-chaussures.jpg',1.1,'h-chaussures-n.jpg')}
+        pe,su=m_peau('victor-peau','h-victor');BE=(.150,.132,.108);co=dict(grain=1500.,chine=.16,trame=True,velours=.05,rug=.88,salete=(.16,.13,.10),sale=.35);M={'corps':pe,'dents':m_dents(),'langue':mat('langue',Base_Color=(.42,.13,.12),Roughness=.25)[0],'cils':m_poil('victor-cils',(.018,.012,.009),alpha='h-cils.png'),'haut':m_tissu('sous-pull',(.030,.032,.036),grain=1300.,chine=.35,velours=.2),'plaques':m_plaque('plaques',(.20,.19,.18)),'bas':m_tissu('pantalon-v',(.045,.042,.038),grain=1500.,chine=.2,trame=True,velours=.1,rug=.8,plis=.5),'manteau':m_tissu('manteau',BE,**co),'pieces':m_tissu('pieces',tuple(.92*x for x in BE),couture=True,**co),'cuirs':m_tissu('cuirs',(.060,.036,.022),grain=900.,chine=.2,velours=0.,rug=.46,sale=.4),'metal':m_metal('boucles',[(0.,(.10,.10,.10),1.),(.3,(.42,.38,.31),1.)],.3),'chaussures':m_cuir('bottes-v','h-chaussures.jpg',1.1,'h-chaussures-n.jpg')}
         super().__init__(M);s.v_suie=[su];s.globes(*m_oeil('victor-oeil','h-iris-clair.png',.75),m_cornee());s.courbes('cheveux',m_cheveux('victor-cheveux',(.130,.070,.038)));s.poils('sourcils',m_poil('victor-sourcils',(.045,.026,.016)));s.poils('barbe',m_poil('victor-barbe',(.070,.040,.024)))
 class Veilleur(Humain):
     DESSUS=('cape',)
