@@ -116,3 +116,21 @@ Fausse bande-annonce de film d'action, avec un rendu cinéma : Gérard marche la
 Personnage et vêtements : [MakeHuman](http://www.makehumancommunity.org/) et sa communauté (CC0). Police : Anton (licence OFL). Voix : Qwen3-TTS, de l'équipe Qwen (licence Apache 2.0) ; ce sont des voix inventées.
 
 Mouvement : « The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. » Conversion BVH de Bruce Hahne.
+
+## Cendre, épisode 1 (dossier `anime/`)
+
+Mini-série originale : Noé, 20 ans, porte les sacs des autres. Abandonné face à un monstre, il meurt, et une vieille armure lui donne sept vies (environ 57 s, 1080×1920, 24 images par seconde).
+
+- `cendre-episode-1.mp4` : la vidéo prête à publier
+- `BIBLE.md` : l'histoire, les personnages et les règles de la série
+- `plans.py` : la mise en scène des 28 plans (Blender, moteur Cycles)
+- `chevalier.py`, `humains.py`, `colosse.py`, `decors.py` : l'armure, Noé et son équipe, le monstre, la salle et la rue
+- `gestes.py` et `mvt/` : les mouvements
+- `audio.py` et `son/` : la musique, les bruitages, les voix et le minutage
+- `calcul.py`, `interpole.py`, `montage.py`, `effets.py` : calcul des images, images intermédiaires, effets et assemblage
+
+Compter environ 4 h de calcul sur un ordinateur à 4 cœurs.
+
+Corps et vêtements : [MakeHuman](http://www.makehumancommunity.org/) et sa communauté (CC0). Polices : Caudex et Alegreya Sans (licence OFL). Instruments : VSCO 2 Community Edition de Versilian Studios (CC0) et FluidR3 (licence MIT). Voix : Qwen3-TTS, de l'équipe Qwen (licence Apache 2.0) ; ce sont des voix inventées.
+
+Mouvement : « The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. »
