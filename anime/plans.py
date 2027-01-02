@@ -330,6 +330,53 @@ def plan28(P):   # après le 20 : il ne se retourne pas
     def f(t):
         T=P.deb+t;c.yeux(1.8);c.fissures(1.2);c.braises(7,.9);c.deux_mains=0.;chev(c,'debout_heros',2+t,(0,y,0),-.12,T,1.2+3*E_(te,te+.3,t));o.t=t;o.pose('arme',1);o.place((-.5,y+5.2,0),0);o.fissures(1.5);o.tranche(min(1,(.55+t*.95)/du),.62);DE.poussiere(te,t,(-.3,y+4.2,.1),1.2);DE.cendres(T,900,(0,y-.4,2.2),(6,7,5),(.0,-.9-1.5*E_(te,te+.3,t),.05),.4);k=E_(0,P.duree,t);cam((.55-.20*k,y-3.0+.2*k,.95),(.10,y+.8,1.62),34,c.point('head'),3.4,.02,t,1.5+5*math.exp(-max(0,t-te)*4)*(t>=te))
     return f,c
+# --- combat (29 à 33, entre le 27 et le 20). 30 et 31 reprennent les cadres du 13 et du 14 : la même charge, mais cette fois la lame tient.
+def _tient(t,tp,avant=1.,gel=.10,lent=.25,duree=.45):   # secondes de geste autour d'un choc : arrêt bref, ralenti, reprise
+    u=t-tp
+    return u*avant if u<0 else 0. if u<gel else (u-gel)*lent if u<gel+duree else duree*lent+(u-gel-duree)
+def plan29(P):   # le poing s'écrase derrière lui
+    import chevalier as CH,colosse as CO
+    d=salle(-20,45);c=CH.Chevalier();o=CO.Colosse();te=P.choc('ecrase',0,.5);yf=5.;cap=pi+.42;s0=1.55;c.garde(.95)
+    o.t=0;o.pose('frappe',.30);o.place((0,0,0),0);q=o.poing();b=V3((.10-q.x,yf-q.y,0));chev(c,'fuite_1',s0+te,(0,0,0),cap,0.);h=c.point('spine01');p0=(-.45-h.x,yf+1.15-h.y,0)
+    aire((-5,yf+4,6.5),(0,yf,1.8),2,3,FROID,1700);aire((-3.6,yf+.2,2.4),(-.6,yf+1.4,1.2),.8,2.,FROID,260);aire((1.4,yf-1.6,.5),(0,yf+.4,1.2),1.,.8,BR,300);d.sans_vasque((-2.65,7.6,0),2.);d.embrume()
+    def f(t):
+        T=P.deb+t;u=t-te;g=te+_tient(t,te,1.,.04,.38,.5);o.t=t;o.vie=1.3;o.pose('frappe',max(0.,.30+u*.62) if u<0 else min(1,.30+u*.45));o.place(b,0);o.oeil(3.,1);o.fissures(1.5+1.5*math.exp(-abs(u)*5));c.yeux(2.6);c.fissures(1.7);c.braises(7,1.);chev(c,'fuite_1',s0+g,p0,cap,T,2.6);a=c.point('spine01')
+        DE.cratere((.10,yf,0),sort(0,.10,u) if u>0 else 0,.95,1.3);DE.poussiere(te,te+max(-1,u)*.75 if u>0 else t,(.10,yf,.05),1.25);DE.cendres(T,800,(-.5,yf+1,1.8),(7,7,5),(-.5,.9,.1),.30);z=E_(0,P.duree,t)
+        cam((-2.75-.35*z,yf+3.9+.5*z,.50),(mixe(.0,a.x,.72),mixe(yf+.3,a.y,.55),1.38),25,c.point('head'),3.4,-.07+.10*z,t,1.5+9*math.exp(-max(0,u)*4)*(u>=0))
+    return f,c
+def plan30(P):   # il charge : même cadre que Noé au 13
+    import chevalier as CH
+    d=salle(-31,20,porte=0.);c=CH.Chevalier();y=-9.;L=[aire((-1.6,0,2.6),(0,0,1.3),.8,1.,FROID,330),aire((1.8,0,1.6),(0,0,1.3),.5,1.4,BR,300),aire((0,0,3.6),(0,0,1.4),1.,.6,FROID,120)];c.deux_mains=0.;d.embrume()
+    def f(t):
+        T=P.deb+t;u=.30+t*1.0;c.yeux(3.);c.fissures(1.9+.3*math.sin(t*23));c.braises(7,1.);chev(c,'charge',min(u,1.60),(0,y,0),pi,T,2.8);h=c.point('head');yy=c.point('spine01').y;q=E_(0,P.duree,t)
+        for l,(a,b,e) in zip(L,((-1.9,1.5,2.9),(2.0,1.6,1.0),(.2,-1.7,3.3))):l.location=(a,yy+b,e);vise(l,(0,yy,1.4))
+        DE.cendres(T,700,(0,yy+1.2,1.6),(4,5,3.4),(.1,-2.6,-.1),.45);cam((.46-.25*q,yy+3.5-1.25*q,.72+.12*q),(h.x*.7,yy,mixe(1.20,h.z-.05,q)),28,h,2.8,.07*math.sin(t*7),t,8)
+    return f,c
+def plan31(P):   # il saute : la lame arrête le poing, et le renvoie (même cadre que le 14)
+    import chevalier as CH,colosse as CO
+    d=salle(-20,30);c=CH.Chevalier();o=CO.Colosse();tp=P.choc('parade',0,.375);y=4.;c.deux_mains=1.;aire((-4,y+5,7),(0,y+2,2.5),2,3,FROID,1700);aire((3,y-3,4),(0,y,1.6),1,1.6,FROID,420);ec=aire((1.2,y+.6,2.4),(0,y,2.2),.5,.5,OR,1.);d.embrume()
+    gc=1.765;chev(c,'charge',gc,(0,y-7.4,0),pi,P.deb+tp);h=c.point('spine01');l=c.pointe(.98);o.t=tp
+    def zp(k):o.pose('frappe',k);o.place((0,0,0),0);return o.poing()
+    K0=min([float(k) for k in np.linspace(.10,.29,39)],key=lambda k:abs(zp(k).z-.22-l.z));q=zp(K0);b=V3((l.x-q.x+.02,l.y-q.y+.42,0));ec.location=l+V3((.35,-.35,.1))
+    def f(t):
+        T=P.deb+t;u=t-tp;g=gc+_tient(t,tp,.95,.04,.045,.36);c.yeux(3.);c.fissures(1.6+2.4*math.exp(-abs(u)*6));c.braises(7,1.);chev(c,'charge',min(g,2.3),(0,y-7.4,0),pi,T,2.4);r=sort(.38,.86,u) if u>0 else 0;o.t=t;o.vie=1.4
+        o.pose('frappe',max(0,K0+u*.55) if u<0 else K0*(1-r));o.place(b+V3((.025*math.sin(u*70)*(0<u<.40),.9*r,.02*math.sin(u*90)*(0<u<.40))),0);o.oeil(3.,1);o.fissures(1.6+2.6*math.exp(-abs(u)*5));ec.data.energy=(90*(1+.6*math.sin(u*83))*(0<=u<.40)+160*math.exp(-max(0,u)*9)*(u>=0))+.01;DE.cendres(T,900,(0,l.y,2.2),(5,5,4.5),(.2,-1.6*math.exp(-max(0,u)*3),.3),.55);z=E_(0,P.duree,t)
+        cam((2.55-.2*z,h.y-1.7+.3*z,.70),(.0,h.y+mixe(-.35,.62,E_(0,.36,t)),mixe(1.70,1.85,z)),24,h,4,-.10+.06*z,t,1.5+8*math.exp(-max(0,u)*4)*(u>=0))
+    return f,c
+def plan32(P):   # le Colosse recule
+    import chevalier as CH,colosse as CO
+    d=salle(-6,45);c=CH.Chevalier();o=CO.Colosse();y=6.;t1,t2=P.choc('recule',0,.2),P.choc('recule',1,.7);aire((-5,y+6,7),(0,y+4.5,2.8),2,3,FROID,1900);aire((3.4,y+.6,3.),(0,y,1.3),.7,2.2,FROID,420);aire((-2.4,y-1.6,1.2),(0,y,1.1),.6,1.6,BR,150);spot((.4,y+2.,.2),(0,y+5.,3.),BR,420,80);d.embrume();c.garde(.8)
+    def f(t):
+        T=P.deb+t;r=.55*sort(t1-.18,t1+.10,t)+.60*sort(t2-.22,t2+.08,t);c.yeux(2.4);c.fissures(1.7);c.braises(7,1.);c.deux_mains=0.;chev(c,'debout_heros',1.2+t,(0,y,0),pi-.12,T,2.2*math.exp(-t*1.2)+.9);o.t=t;o.vie=1.6;o.pose('rugit',.36+.34*E_(0,.55,t),'arme');o.place((.75,y+3.9+r,0),.06*math.sin(t*5));o.oeil(3.,1);o.fissures(2.2)
+        DE.poussiere(t1,t,(.8,y+4.3,.05),.6);DE.poussiere(t2,t,(-.6,y+4.9,.05),.7,1);DE.cendres(T,800,(0,y+2,2.4),(7,8,5),(.2,-1.2,.1),.35);z=E_(0,P.duree,t);cam((1.75-.25*z,y-2.5+.3*z,.42+.06*z),(.45,y+2.6,2.0+.15*z),25,(0,y,1.4),3.6,.07-.03*z,t,2.+5*math.exp(-max(0,t-t1)*6)*(t>=t1)+5*math.exp(-max(0,t-t2)*6)*(t>=t2))
+    return f,c
+def plan33(P):   # ses yeux : le coup final arrive
+    import chevalier as CH
+    d=salle(-20,24);c=CH.Chevalier();y=6.;ty=P.choc('yeux',0,.33);aire((-1.3,y+.9,2.5),(0,y,1.72),.4,1.1,FROID,34);aire((1.2,y+.5,1.5),(0,y,1.68),.3,1.,BR,26);aire((.5,y-1.7,2.9),(0,y,1.7),1.,.4,FROID,22);d.embrume()
+    def f(t):
+        T=P.deb+t;k=sort(ty,ty+.14,t);c.yeux(1.1+3.2*k);c.fissures(1.1+1.6*k);c.braises(7,1.);c.deux_mains=0.;chev(c,'debout_heros',2.+t*.6,(0,y,0),pi+.20,T,1.6);g=c.point('head',(0,.075,.10));DE.cendres(T,420,(0,y+.3,1.75),(2.2,2.2,2.),(.5,-.4,.1),.45,.55);z=E_(0,P.duree,t)
+        cam(g+V3((-.16+.05*z,1.16-.30*z,-.10)),g+V3((0,0,-.015)),58,g+V3((0,.10,0)),2.8,-.05+.03*z,t,.8+4*k*math.exp(-max(0,t-ty)*6))
+    return f,c
 def pied(o):   # point le plus bas du pied qui avance (le plus proche de la caméra)
     L=[o.point(o.os[n],v) for n in o.geo if o.os[n].startswith(('pied','tibia','jambe')) for v in o.geo[n][0][::40]];y0=min(v.y for v in L);L=[v for v in L if v.y<y0+.9];return min(L,key=lambda v:v.z)
 # ------------------------------------------------------------------ calcul

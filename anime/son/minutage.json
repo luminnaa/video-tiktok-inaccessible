@@ -1,8 +1,8 @@
 {
  "version": "finale",
  "ips": 24,
- "duree": 56.8333,
- "images": 1364,
+ "duree": 63.0,
+ "images": 1512,
  "plans": [
   {
    "plan": 1,
@@ -173,32 +173,67 @@
    "image_fin": 1162
   },
   {
-   "plan": 20,
+   "plan": 29,
    "debut": 48.4167,
-   "fin": 50.4167,
+   "fin": 49.9167,
    "image_debut": 1162,
-   "image_fin": 1210
+   "image_fin": 1198
+  },
+  {
+   "plan": 30,
+   "debut": 49.9167,
+   "fin": 51.1667,
+   "image_debut": 1198,
+   "image_fin": 1228
+  },
+  {
+   "plan": 31,
+   "debut": 51.1667,
+   "fin": 52.4167,
+   "image_debut": 1228,
+   "image_fin": 1258
+  },
+  {
+   "plan": 32,
+   "debut": 52.4167,
+   "fin": 53.6667,
+   "image_debut": 1258,
+   "image_fin": 1288
+  },
+  {
+   "plan": 33,
+   "debut": 53.6667,
+   "fin": 54.5833,
+   "image_debut": 1288,
+   "image_fin": 1310
+  },
+  {
+   "plan": 20,
+   "debut": 54.5833,
+   "fin": 56.5833,
+   "image_debut": 1310,
+   "image_fin": 1358
   },
   {
    "plan": 28,
-   "debut": 50.4167,
-   "fin": 51.8333,
-   "image_debut": 1210,
-   "image_fin": 1244
+   "debut": 56.5833,
+   "fin": 58.0,
+   "image_debut": 1358,
+   "image_fin": 1392
   },
   {
    "plan": 21,
-   "debut": 51.8333,
-   "fin": 53.8333,
-   "image_debut": 1244,
-   "image_fin": 1292
+   "debut": 58.0,
+   "fin": 60.0,
+   "image_debut": 1392,
+   "image_fin": 1440
   },
   {
    "plan": 22,
-   "debut": 53.8333,
-   "fin": 56.8333,
-   "image_debut": 1292,
-   "image_fin": 1364
+   "debut": 60.0,
+   "fin": 63.0,
+   "image_debut": 1440,
+   "image_fin": 1512
   }
  ],
  "repliques": [
@@ -433,33 +468,33 @@
   {
    "perso": "NOE",
    "texte": "… J'ai gagné ?",
-   "debut": 52.683,
-   "fin": 53.343,
+   "debut": 58.85,
+   "fin": 59.51,
    "plan": 21,
    "id": "21a"
   },
   {
    "perso": "ALDRIC",
    "texte": "Petit… C'était le plus faible.",
-   "debut": 54.253,
-   "fin": 56.358,
+   "debut": 60.42,
+   "fin": 62.525,
    "plan": 22,
    "id": "22a",
    "groupes": [
     [
      "Petit…",
-     54.253,
-     54.993
+     60.42,
+     61.16
     ],
     [
      "C'était",
-     55.293,
-     55.632
+     61.46,
+     61.798
     ],
     [
      "le plus faible.",
-     55.632,
-     56.308
+     61.798,
+     62.475
     ]
    ]
   }
@@ -616,40 +651,70 @@
    "image": 1144
   },
   {
+   "nom": "ecrase",
+   "plan": 29,
+   "t": 48.9167,
+   "image": 1174
+  },
+  {
+   "nom": "parade",
+   "plan": 31,
+   "t": 51.5417,
+   "image": 1237
+  },
+  {
+   "nom": "recule",
+   "plan": 32,
+   "t": 52.625,
+   "image": 1263
+  },
+  {
+   "nom": "recule",
+   "plan": 32,
+   "t": 53.125,
+   "image": 1275
+  },
+  {
+   "nom": "yeux",
+   "plan": 33,
+   "t": 54.0,
+   "image": 1296
+  },
+  {
    "nom": "lame",
    "plan": 20,
-   "t": 48.7083,
-   "image": 1169
+   "t": 54.875,
+   "image": 1317
   },
   {
    "nom": "fente",
    "plan": 20,
-   "t": 49.2917,
-   "image": 1183
+   "t": 55.4583,
+   "image": 1331
   },
   {
    "nom": "effondrement",
    "plan": 20,
-   "t": 49.4167,
-   "image": 1186
+   "t": 55.5833,
+   "image": 1334
   },
   {
    "nom": "effondrement",
    "plan": 28,
-   "t": 50.875,
-   "image": 1221
+   "t": 57.0417,
+   "image": 1369
   },
   {
    "nom": "yeux",
    "plan": 22,
-   "t": 54.0417,
-   "image": 1297
+   "t": 60.2083,
+   "image": 1445
   },
   {
    "nom": "coupe_noir",
    "plan": 22,
-   "t": 56.7917,
-   "image": 1363
+   "t": 62.9583,
+   "image": 1511
   }
  ]
 }

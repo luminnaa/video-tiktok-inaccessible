@@ -111,11 +111,12 @@ LIGNES=[('1a',1,'NOE','Je suis mort sept fois.'),('2a',2,'NOE',"Ça, c'est la pr
 ('8a',8,'VICTOR','On se replie !'),('9a',9,'VICTOR','Désolé.'),('10a',10,'NOE','Ouvrez ! Ouvrez !'),('11s',11,'NOE','[souffle]'),('12a',12,'NOE','… Tant pis.'),('13c',13,'NOE','[cri]'),
 ('15a',15,'ALDRIC','Tu es faible.'),('15b',15,'NOE','… Merci.'),('16a',16,'ALDRIC','Tu as couru vers lui. Pourquoi ?'),('16b',16,'NOE',"J'avais plus rien à perdre."),('16c',16,'ALDRIC','Parfait.'),
 ('17a',17,'NOE','Y a deux fois oui.'),('17b',17,'ALDRIC','Je sais.'),('21a',21,'NOE',"… J'ai gagné ?"),('22a',22,'ALDRIC',"Petit… C'était le plus faible.")]
-ORDRE=(1,2,3,4,23,5,6,7,8,9,10,11,12,24,13,25,14,15,16,17,26,18,19,27,20,28,21,22)     # ordre dans le temps (23 à 28 : plans ajoutés)
+ORDRE=(1,2,3,4,23,5,6,7,8,9,10,11,12,24,13,25,14,15,16,17,26,18,19,27,29,30,31,32,33,20,28,21,22)     # ordre dans le temps (23 à 33 : plans ajoutés)
 # plan : (durée voulue, [(début voulu de chaque voix, blanc minimal avant)], blanc minimal après la dernière voix)
 CAL={1:(2.5,[(.70,0)],.2),2:(1.75,[(.15,0)],.15),3:(.9167,[],0),4:(3.625,[(.25,0)],.25),5:(2.25,[(.45,0)],.35),6:(1.5,[],0),7:(1.625,[],0),8:(2.25,[(.35,0)],.7),9:(1.5,[(.25,0)],.5),10:(2.,[(.30,0)],.2),
 11:(2.25,[(.40,0)],.1),12:(1.75,[(.72,0)],.2),13:(1.75,[(.40,0)],.0),14:(1.375,[],0),15:(3.25,[(.75,0),(2.15,.3)],.3),16:(5.25,[(.15,0),(2.6,.25),(4.35,.25)],.3),17:(2.75,[(.70,0),(1.84,.12)],.13),18:(2.,[],0),19:(1.5,[],0),20:(2.,[],0),21:(2.,[(.85,0)],.25),22:(3.,[(.42,0)],.25),
-23:(1.5,[],0),24:(.9167,[],0),25:(.7917,[],0),26:(1.4167,[],0),27:(2.,[],0),28:(1.4167,[],0)}
+23:(1.5,[],0),24:(.9167,[],0),25:(.7917,[],0),26:(1.4167,[],0),27:(2.,[],0),28:(1.4167,[],0),
+29:(1.5,[],0),30:(1.25,[],0),31:(1.25,[],0),32:(1.25,[],0),33:(.9167,[],0)}
 EST={'1a':1.5,'2a':1.3,'4a':3.1,'12a':.75,'15b':.65,'16b':1.4,'17a':1.0,'21a':.9}       # durées supposées tant qu'une voix manque
 # phrases et groupes de sous-titres ; entre deux phrases il y a un vrai silence dans la voix
 GROUPES={'4a':[['Les autres','combattent.'],['Moi…'],['je porte','les sacs.']],'10a':[['Ouvrez !'],['Ouvrez !']],'16a':[['Tu as couru','vers lui.'],['Pourquoi ?']],'22a':[['Petit…'],["C'était",'le plus faible.']],'1a':[['Je suis mort','sept fois.']],'2a':[["Ça, c'est",'la première.']],'16b':[["J'avais plus rien",'à perdre.']]}
@@ -156,7 +157,7 @@ def minutage(version='finale'):
         if d!=im(d0):print('plan',p,'allongé de',d-im(d0),'images')
     R={r['id']:r for r in re_};u=lambda p,x:D[p][0]+x;apres=R['9a']['fin']+.10 if '9a' in R else 0
     C=[('yeux',1,max(u(1,1.9),R['1a']['fin']-.1) if '1a' in R else u(1,1.9)),('cuivres',2,u(2,0)),('titre',3,u(3,0)),('oeil',6,u(6,.79)),('rugissement',7,u(7,.25)),('porte',9,max(u(9,1.),apres)),
-    ('poing',10,u(10,.35)),('poing',10,u(10,.67)),('poing',10,u(10,.99)),('poing',10,u(10,1.57)),('epee',12,u(12,.62)),('impact',14,u(14,0)),('braise',15,u(15,.25)),('texte',17,u(17,.05)),('passage',23,u(23,1.15)),('pas',24,u(24,.35)),('braise',26,u(26,.70)),('pas',27,u(27,.45)),('pas',27,u(27,1.25)),('effondrement',28,u(28,.45)),
+    ('poing',10,u(10,.35)),('poing',10,u(10,.67)),('poing',10,u(10,.99)),('poing',10,u(10,1.57)),('epee',12,u(12,.62)),('impact',14,u(14,0)),('braise',15,u(15,.25)),('texte',17,u(17,.05)),('passage',23,u(23,1.15)),('pas',24,u(24,.35)),('braise',26,u(26,.70)),('pas',27,u(27,.45)),('pas',27,u(27,1.25)),('effondrement',28,u(28,.45)),('ecrase',29,u(29,.5)),('parade',31,u(31,.375)),('recule',32,u(32,.20)),('recule',32,u(32,.70)),('yeux',33,u(33,.33)),
     ('armure',18,u(18,.0833)),('armure',18,u(18,.5)),('armure',18,u(18,.9167)),('armure',18,u(18,1.2917)),('yeux',18,u(18,1.7083)),('blocage',19,u(19,.54)),('lame',20,u(20,.29)),('fente',20,u(20,.875)),('effondrement',20,u(20,1.)),('yeux',22,u(22,.2)),('coupe_noir',22,D[22][1]-1/24)]
     J=dict(version=version,ips=ips,duree=round(t/ips,4),images=t,plans=pl,repliques=re_,chocs=sorted([dict(nom=a,plan=b,t=round(im(c)/ips,4),image=im(c)) for a,b,c in C],key=lambda c:c['t']))
     f=SON+'/minutage.json';json.dump(J,open(f+'.tmp','w'),ensure_ascii=False,indent=1);os.replace(f+'.tmp',f)
@@ -177,7 +178,7 @@ def chocs(J):
     for c in J['chocs']:C.setdefault((c['nom'],c['plan']),[]).append(c['t'])
     g=lambda n,p:C[n,p];A=g('armure',18)
     return dict(yeux_heaume=g('yeux',1),cuivres=g('cuivres',2),titre=g('titre',3),oeil_colosse=g('oeil',6),rugissement=g('rugissement',7),porte_boum=g('porte',9),poing_porte=g('poing',10),epee_ramassee=g('epee',12),impact=g('impact',14),braise=g('braise',15),texte=g('texte',17),
-    gantelet=A[:1],epaule=A[1:2],plastron=A[2:3],heaume=A[3:4],yeux_chevalier=g('yeux',18),blocage=g('blocage',19),lame=g('lame',20),fente=g('fente',20),effondrement=g('effondrement',20),cent_yeux=g('yeux',22),coupe_noir=g('coupe_noir',22),passage=g('passage',23),pied=g('pas',24),poigne=g('braise',26),marche=g('pas',27),chute=g('effondrement',28))
+    gantelet=A[:1],epaule=A[1:2],plastron=A[2:3],heaume=A[3:4],yeux_chevalier=g('yeux',18),blocage=g('blocage',19),lame=g('lame',20),fente=g('fente',20),effondrement=g('effondrement',20),cent_yeux=g('yeux',22),coupe_noir=g('coupe_noir',22),passage=g('passage',23),pied=g('pas',24),poigne=g('braise',26),marche=g('pas',27),chute=g('effondrement',28),ecrase=g('ecrase',29),parade=g('parade',31),recule=g('recule',32),yeux2=g('yeux',33))
 # ------------------------------------------------------------------ bruitages
 def sub(f=40,d=2.,k=2.2,m=2.5):t=tt(d);return sw(f*(1+m*np.exp(-t*26)))*np.exp(-t*k)*np.minimum(1,t*900)*np.minimum(1,(d-t)*12/min(d,1))
 def sat(x,g=2.):return np.tanh(x*g)/np.tanh(g)
@@ -374,12 +375,23 @@ def musique(D,C,T,N):
     # 19. il arrête le poing : RÉ, enfin
     t=c('blocage');z=d(27)-t;tutti(M,O,t,z*.97,62,(38,45,50,57,62,65,69),1.,1.08,1.35,rel=.12);add(P,t,boum(1.25,3.,34,1.4));add(P,t,coup('VSCO 1 Percussion/varMetal/Cymbals/clash/crash_hit_fff_loose_2.wav',.36));osti(M,O,t,t+z-.15,.1,(62,62,65,62,69,62,65,62),.9,.5,.6,True)
     # 27. il sort de la poussière : le thème en entier, large, chanté. Le MI reste ouvert : c'est la lame qui le coupe
-    a=d(27);T7=[a,c('marche',0),a+.85,c('marche',1),c('lame')]
+    a=d(27);T7=[a,c('marche',0),a+.85,c('marche',1),d(29)]
     for k,(n,A) in enumerate(zip(THEME[:3]+(76,),(RE,FA,SIB,DO))):      # ici, et ici seulement, le triton monte
         t=T7[k];z=T7[k+1]-t;tutti(M,O,t,z*.99,n,A,.9,.66+.04*k,1.5,att=.03,rel=.16 if k<3 else .02)
         for o,g in((0,.75),(12,.30 if k else 0)):add(M,t,O.vn.note(n+o,z,.95,.04,.14,[(0,.75),(z*.6,1.1),(z+.14,1.)]),g,.35)
         add(M,t,choeur(n,z,'a' if k else 'o',.80 if k else 1.,.06,.14,16));add(M,t,choeur(A[0]+12 if A[0]<36 else A[0],z,'o',.7,.05,.14,12));add(M,t,O.cor.note(n,z,1.,.02,.14),.5,.3)
     l=T7[4]-a;y=lire(VSCO+'/Percussion/Timpani/Rolls/Timpani2_Roll_v3_rr1_Sum.wav');add(P,a,doux(pic(y[:int(l*sr)]),.2,.02)*np.linspace(.35,1,int(l*sr))[:len(y),None],.30)
+    # 29 à 33. le combat : les cordes courent sans respirer, un accord de cuivres par choc ; le MI revient sur les yeux, et c'est la lame qui le coupe
+    a=d(29);b=c('lame');te,tp,(r1,r2),ty=c('ecrase'),c('parade'),C['recule'],c('yeux2');F=(62,62,65,62,69,62,65,62)
+    for t0,t1,h,g in((a,d(30),0,.58),(d(30),d(31),3,.62),(d(31),tp-.06,5,.66),(tp+.42,d(33),2,.62),(d(33),b-.02,0,.70)):osti(M,O,t0,t1,.1,tuple(n+h for n in F),.78,1.,g,True)
+    for t,z,n,A,v in((te,d(30)-te,69,RE,.70),(d(30),d(31)-d(30),72,FA,.62),(d(31),tp-.05-d(31),74,SIB,.60),(tp,.95,74,SIB,.85),(r1,r2-r1,76,DO,.66),(r2,d(33)-r2,76,DO,.72),(d(33),b-d(33),76,LA,.84)):tutti(M,O,t,z*.97,n,A,1.,v,1.35,rel=.12 if t<d(33) else .02)
+    for t,g in((a,.55),(te,1.15),(d(30),.62),(d(30)+.62,.55),(tp,1.2),(r1,.75),(r2,.85),(d(33),.6),(ty,.7)):add(P,t,boum(g,1.5 if g<1 else 2.6))
+    t=a+.125;k=0
+    while t<b-.1:
+        if not tp-.1<t<tp+.40:add(P,t,tamb((.50,.30,.40,.30)[k%4],1.1,k))
+        t+=.125;k+=1
+    for t,q in((te,.30),(tp,.38)):add(P,t,coup('VSCO 1 Percussion/varMetal/Cymbals/clash/crash_hit_fff_loose_2.wav',q))
+    l=b-d(33)+.25;y=lire(VSCO+'/Percussion/Timpani/Rolls/Timpani2_Roll_v3_rr1_Sum.wav');y=pic(y[:int(l*sr)]);add(P,b-l,doux(y,.15,.02)*np.linspace(.2,1,len(y))[:,None],.42)
     # 20, 28. silence, puis le géant tombe : SI bémol, DO… et RÉ MAJEUR, la seule lumière de l'épisode
     t=c('effondrement');u=d(28);v=c('chute');add(P,t,boum(.7,2.6,36,1.5))
     tutti(M,O,t,(u-t)*.98,70,SIB,.9,.56,1.35,att=.05,rel=.15);tutti(M,O,u,(v-u)*.98,72,DO,.95,.62,1.35,att=.02,rel=.1)
@@ -469,6 +481,20 @@ def bruitages(D,C,R,N):
     # 27. il marche : deux pas de fer dans la pierre
     add(A,d(27),vent(2.)*env(2.,(0,1.),(2.,.5))[:,None],.16);add(H,d(27),debris(1.6,34),.28);add(A,d(27),cendre(2.,26),.6)
     for k,u in enumerate(C['marche']):add(H,u,pas(1.1,1.,1.3),1.);add(H,u,sub(48,.9,6,2.4),.8);add(H,u,coup(METAL[1],1,.46+.05*k,1.3),.75,-.15+.3*k);add(H,u+.03,coup(METAL[0],1,.72-.05*k,.8),.45,.15-.3*k);add(H,u,fl(nz(.14),350,4200)*np.exp(-tt(.14)*30),.75);add(H,u+.02,debris(.5,16),.35);[add(H,u+.05+.03*i,coup('VSCO 1 Percussion/varMetal/various/cabasa_%d.wav'%(1+i),1,.7,.14),.12,rg.uniform(-.5,.5)) for i in range(5)]
+    # 29 à 33. le combat : le poing qui manque, la course, lame contre pierre, le géant qui recule, les yeux
+    u=c('ecrase');a=d(29);add(X,a-.05,st(souffle_air(u-a+.06,2400,130,1,.94)),.9);add(H,u,pierres(1.5,130,1.,1.2),.95);add(H,u,sub(30,1.5,2,4),.85);add(H,u,fl(nz(.3),200,6000)*np.exp(-tt(.3)*14),.8);add(H,u+.04,debris(1.3,60),.5);add(A,a,cendre(f(33)-a,30),.5)
+    fer=lambda u,g,q:(add(H,u,pas(1.,.8,1.2),.8*g,q),add(H,u,coup(METAL[1],1,.52,.7),.42*g,-q),add(H,u+.02,coup(METAL[0],1,.8,.4),.22*g,q),add(H,u,sub(52,.5,9,2.2),.55*g))
+    for k,u in enumerate((a+.10,a+.38,c('ecrase')+.50,c('ecrase')+.82)):fer(u,.6+.12*k,-.5+.3*k)
+    a=d(30)
+    for k in range(4):fer(a+.08+.30*k,.75+.10*k,.12*(-1)**k)
+    add(X,a,st(souffle_air(f(30)-a,300,2600,1,.96)),.45);add(H,a,flamme(1.2,1.,1.3),.5)
+    u=c('parade');add(X,u-.34,st(souffle_air(.36,420,3400,1,.95)),.9)
+    for m,r,g in((0,.42,.95),(1,.34,.7),(3,.6,.45)):add(H,u,coup(METAL[m],1,r,1.8),g)
+    add(H,u,lame(.55),.55);add(H,u,sub(36,1.2,3,4),.9);add(H,u,fl(nz(.25),400,8000)*np.exp(-tt(.25)*18),.8);l=.42;add(X,u+.03,st(fl(nz(l),3200,11000)*(.55+.45*np.sin(2*np.pi*31*tt(l)))*env(l,(0,1),(l*.8,.7),(l,0))),.30);add(H,u+.03,debris(.6,46),.5)
+    add(X,u+.38,st(souffle_air(.5,2600,200,1,.25)),.7);add(H,u+.40,sub(40,1.,3,3),.6);fer(u+.62,1.1,0.)
+    a=d(32);add(H,a+.05,rugit(1.15,1.),.75)
+    for k,u in enumerate(C['recule']):add(H,u,sub(32,1.3,2.4,4),.95);add(H,u,pierres(1.,46,.9,1.5),.6,0);add(H,u+.03,debris(.7,30),.4)
+    u=c('yeux2');add(X,d(33)+.02,coeur(1.),.6);add(H,u,flamme(.9,1.3,1.6),1.05);add(X,u-.30,st(souffle_air(.32,400,3000,1,.97)),.4)
     # 20. un trait de lumière, le silence, la chute
     add(Q,c('lame'),rev(lame(1.),SCENE,.10),1.0);add(Q,c('fente'),coup('VSCO 1 Percussion/drums/bass/bdrum_special_sidehit.wav',1,.7,.5),.35);add(Q,c('fente'),debris(.25,14),.45)
     u=c('effondrement');add(H,u,pierres(1.3,60,.8,.5),.70);v=c('chute');add(H,v,pierres(2.6,190,1.1,1.0),1.10);add(H,v,boum(1.,2.6,30,1.5),.7);add(H,v+.1,debris(1.8,60),.5);add(H,v,np.stack([fl(nz(2.4),900,7000) for _ in(0,1)],1)*env(2.4,(0,0),(.25,1),(2.4,0))[:,None]**1.5,.10)
@@ -518,7 +544,7 @@ def mixe():
     M=rev(M,SALLE,.34)[:N];P=rev(P,SALLE,.20)[:N];H=rev(H,SALLE,.26)[:N];X=rev(X,SCENE,.06)[:N]
     # les coupes nettes : l'impact, le trait de lame
     k=.012;w=rampe(N,[(0,1),(c('passage')-.004,1),(c('passage')+.012,0),(D[5][0]-.02,0),(D[5][0],1),(c('impact')-.002,1),(c('impact')+k,0),(c('braise')-.05,0),(c('braise'),1),(c('lame')-.02,1),(c('lame')+.01,0),(c('effondrement')-.03,0),(c('effondrement')-.005,1)])
-    for t,q in((c('titre'),.07),(c('impact'),.06),(c('blocage'),.10)):w*=rampe(N,[(0,1),(t-q-.03,1),(t-q,.12),(t-.012,.12),(t-.004,1)])     # une aspiration juste avant les grands coups
+    for t,q in((c('titre'),.07),(c('impact'),.06),(c('blocage'),.10),(c('ecrase'),.05),(c('parade'),.07)):w*=rampe(N,[(0,1),(t-q-.03,1),(t-q,.12),(t-.012,.12),(t-.004,1)])     # une aspiration juste avant les grands coups
     wb=rampe(N,[(0,1),(c('porte_boum')-.02,1),(c('porte_boum')+.06,.15),(c('porte_boum')+.25,1),(D[11][0]+.05,1),(D[11][0]+.35,.12),(D[12][0]-.1,.12),(D[12][0],1)])
     for t in C['gantelet']+C['epaule']+C['plastron']+C['heaume']+C['marche']:M*=rampe(N,[(0,1),(t-.012,1),(t,.55),(t+.10,.68),(t+.24,1)])      # l'acier passe devant la musique
     M*=w*wb;P*=w;H*=w;X*=w;A*=np.maximum(w,rampe(N,[(c('passage'),1),(c('passage')+.05,.35),(D[5][0]+.3,1)])*rampe(N,[(D[5][0]+.3,1),(D[5][0]+.31,0)]))
