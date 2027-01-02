@@ -342,7 +342,7 @@ def regard_image(c):   # place des deux yeux du Chevalier dans l'image (pixels 1
 def joue_plan(n,A):
     nouvelle();P=Plan(n);t0=time.time();f,c=globals()[f'plan{n}'](P);print(f'plan {n} construit en {time.time()-t0:.1f} s',flush=True);I=range(P.i0,P.i1)
     if P.limite:I=range(P.i0,min(P.i1,P.i0+math.ceil(P.limite*IPS)))
-    I=[i for i in A.images if i in I] if A.images else [I[round((len(I)-1)*q)] for q in (np.linspace(.06,.94,A.n) if A.n>1 else [.5])] if A.n else list(I)[::A.pas]
+    I=[i for i in A.images if i in I] if A.images else [I[round((len(I)-1)*q)] for q in (np.linspace(.06,.94,A.n) if A.n>1 else [.5])] if A.n else sorted({*list(I)[::A.pas],*([I[-1]] if A.pas==2 else [])})
     for i in I:
         s=f'{A.sortie}/f/{i:04d}.png'
         if os.path.exists(s) and not A.refait:continue
