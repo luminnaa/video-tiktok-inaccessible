@@ -207,7 +207,7 @@ def encode(c,son,sortie):
     """H.264 1080x1920, couleurs bt709, moins de 60 Mo."""
     d=c.M.duree
     for crf,deb in((17,9.0),(19,8.2),(21,7.2)):
-        deb=min(deb,(56e6*8/d-256e3)/1e6);a=['-i',son,'-af',f'apad,atrim=0:{d:.4f}'] if son else ['-f','lavfi','-t',f'{d:.4f}','-i','anullsrc=r=48000:cl=stereo']
+        deb=min(deb,(56e6*8/d-256e3)/1e6);a=['-i',son,'-af',f'aresample=192000,alimiter=limit=0.80:level=false:attack=1.5:release=70,aresample=48000,apad,atrim=0:{d:.4f}'] if son else ['-f','lavfi','-t',f'{d:.4f}','-i','anullsrc=r=48000:cl=stereo']
         subprocess.run(['ffmpeg','-v','error','-y','-framerate',str(IPS),'-i',f'{c.T}/%04d.jpg',*a,'-frames:v',str(c.M.n),'-vf','format=gbrp,scale=in_range=full:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv','-c:v','libx264','-preset','medium','-profile:v','high','-x264-params','aq-mode=3:aq-strength=0.9','-crf',str(crf),'-maxrate',f'{deb:.2f}M','-bufsize',f'{deb*2:.2f}M','-g','48','-c:a','aac','-b:a','256k','-ar','48000','-movflags','+faststart',sortie+'.tmp.mp4'],check=True)
         if os.path.getsize(sortie+'.tmp.mp4')<58e6:break
     os.replace(sortie+'.tmp.mp4',sortie);r=json.loads(subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_frames,color_space:format=duration,size','-of','json',sortie],capture_output=True,check=True).stdout);return r
