@@ -163,7 +163,7 @@ def plan12(P):   # il ramasse une vieille épée au pied d'une statue
     return f,None
 def plan13(P):   # il court vers le Colosse
     import humains as HU
-    d=salle(-31,20,porte=0.);n=HU.Noe(False);e=epee_rouillee();y=-9.;L=[aire((-1.6,0,2.6),(0,0,1.3),.8,1.,FROID,80),aire((1.8,0,1.6),(0,0,1.3),.5,1.4,BR,150),aire((0,0,3.6),(0,0,1.4),1.,.6,FROID,90)];d.embrume()
+    d=salle(-31,20,porte=0.);n=HU.Noe(False);e=epee_rouillee();y=-9.;L=[aire((-1.6,0,2.6),(0,0,1.3),.8,1.,FROID,80),aire((1.8,0,1.6),(0,0,1.3),.5,1.4,BR,150),aire((0,0,3.6),(0,0,1.4),1.,.6,FROID,32)];d.embrume()
     def f(t):
         T=P.deb+t;u=.25+t*.92;n.expression('cri',E_(0,.2,t)*.9+.1,{'bouche':.05*math.sin(t*40)});n.regard(0,.35);joue(n,'charge',min(u,1.72),(0,y,0),pi,T);enmain(e,n);h=n.face()[0];yy=n.point('spine01').y;q=E_(0,P.duree,t)
         for l,(a,b,c) in zip(L,((-1.6,1.3,2.6),(1.7,1.9,1.1),(.2,-1.5,3.0))):l.location=(a,yy+b,c);vise(l,(0,yy,1.4))
